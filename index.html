@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DanyaM Code - сгенерируйте код быстро и надёжно">
+<title>DanyaM Code — сгенерируйте код быстро и надёжно</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(circle at top, rgb(22, 33, 62), rgb(10, 14, 28));
+    color: rgb(240, 244, 255); min-height: 100vh; display: flex; flex-direction: column;
+}
+header {
+    background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid rgba(99, 102, 241, 0.4);
+    padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.logo-block { display: flex; flex-direction: column; gap: 2px; }
+.logo { font-size: 1.35em; font-weight: bold; color: rgb(129, 140, 248); letter-spacing: 0.5px; }
+.subtitle { font-size: 0.9em; color: rgb(199, 210, 254); }
+.badge { background: rgba(99, 102, 241, 0.2); border: 1px solid rgb(99, 102, 241); color: rgb(199, 210, 254); padding: 5px 12px; border-radius: 20px; font-size: 0.82em; }
+main { flex: 1; max-width: 960px; width: 100%; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; }
+.prompt-box {
+    background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+textarea {
+    width: 100%; min-height: 85px; background: rgb(15, 23, 42); color: white;
+    border: 1px solid rgb(71, 85, 105); border-radius: 12px; padding: 12px;
+    font-size: 1em; font-family: inherit; resize: vertical; outline: none;
+}
+textarea:focus { border-color: rgb(129, 140, 248); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.chip {
+    background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(129, 140, 248, 0.4);
+    color: rgb(224, 231, 255); padding: 6px 12px; border-radius: 20px; font-size: 0.85em; cursor: pointer;
+}
+.chip:hover { background: rgba(99, 102, 241, 0.35); }
+.btn {
+    background: linear-gradient(135deg, rgb(99, 102, 241), rgb(79, 70, 229)); color: white;
+    border: none; padding: 11px 20px; border-radius: 12px; font-size: 1em; font-weight: bold;
+    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-green { background: linear-gradient(135deg, rgb(16, 185, 129), rgb(5, 150, 105)); }
+.btn-gray { background: rgb(51, 65, 85); }
+.result-card {
+    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 18px; padding: 18px; display: none; flex-direction: column; gap: 12px;
+}
+.ai-reply { font-size: 1.1em; font-weight: bold; color: rgb(165, 180, 252); }
+pre {
+    margin: 0; background: rgb(9, 13, 24); border: 1px solid rgb(51, 65, 85);
+    border-radius: 12px; padding: 14px; overflow-x: auto; max-height: 320px;
+    font-family: Consolas, Monaco, monospace; font-size: 0.9em; color: rgb(134, 239, 172); line-height: 1.4;
+}
+.actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+iframe.preview-frame {
+    width: 100%; height: 280px; border: 2px solid rgb(51, 65, 85);
+    border-radius: 12px; background: white;
+}
+footer { text-align: center; padding: 14px; font-size: 0.85em; color: rgb(148, 163, 184); border-top: 1px solid rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+<header>
+    <div class="logo-block">
+        <div class="logo"> DanyaM Code</div>
+        <div class="subtitle">DanyaM Code - сгенерируйте код быстро и надёжно</div>
+    </div>
+    <span class="badge">code.danyam.workers.dev</span>
+</header>
+
+<main>
+    <div class="prompt-box">
+        <div style="margin-bottom: 8px; font-weight: bold;">Опишите, какой сайт или элемент нужно создать:</div>
+        <textarea id="user-prompt" placeholder="Например: Сделай тёмный сайт с заголовком 'Мой проект', красной кнопкой 'Нажать' и падающим снегом..."></textarea>
+        <div class="chips">
+            <span class="chip" onclick="setExample('Сделай сайт-визитку с заголовком &quot;Привет, я DanyaM&quot; и синей кнопкой &quot;Связаться&quot;')">👤 Сайт-визитка</span>
+            <span class="chip" onclick="setExample('Сделай новогоднюю открытку с заголовком &quot;С Новым Годом!&quot;, зелёной кнопкой &quot;Поздравить&quot; и снегопадом')">❄️ Новогодняя открытка</span>
+            <span class="chip" onclick="setExample('Сделай кликер-игру с заголовком &quot;Супер Кликер&quot; и оранжевой кнопкой &quot;Кликни меня&quot;')">🎮 Мини-игра кликер</span>
+            <span class="chip" onclick="setExample('Сделай калькулятор с заголовком &quot;Умный калькулятор&quot;')">🧮 Калькулятор</span>
+            <span class="chip" onclick="setExample('Сделай форму входа с заголовком &quot;Авторизация&quot; и фиолетовой кнопкой &quot;Войти&quot;')">🔐 Форма входа</span>
+        </div>
+        <button class="btn" onclick="generateCode()">✨ Сгенерировать код</button>
+    </div>
+
+    <div class="result-card" id="result-card">
+        <div class="ai-reply" id="reply-title">Вот готовый код по запросу:</div>
+        <pre id="code-output"></pre>
+        <div class="actions-row">
+            <button class="btn btn-green" id="copy-btn" onclick="copyGeneratedCode()">📋 Скопировать код</button>
+            <button class="btn btn-gray" onclick="downloadHtml()">💾 Скачать index.html</button>
+            <button class="btn btn-gray" onclick="togglePreview()">👁 Показать / скрыть превью</button>
+        </div>
+        <iframe class="preview-frame" id="preview-frame"></iframe>
+    </div>
+</main>
+
+<footer>2026, DanyaM</footer>
+<script>
+let lastGeneratedCode = '';
+
+function setExample(text) {
+    document.getElementById('user-prompt').value = text;
+    generateCode();
+}
+
+function extractQuotedText(str, fallback) {
+    const match = str.match(/["«']([^"»']+)["»']/);
+    return match ? match.at(1) : fallback;
+}
+
+function detectColor(q) {
+    if (q.includes('красн')) return 'rgb(220, 38, 38)';
+    if (q.includes('зелен') || q.includes('зелён')) return 'rgb(22, 163, 74)';
+    if (q.includes('син') || q.includes('голуб')) return 'rgb(37, 99, 235)';
+    if (q.includes('оранж')) return 'rgb(234, 88, 12)';
+    if (q.includes('фиолет')) return 'rgb(124, 58, 237)';
+    if (q.includes('розов')) return 'rgb(219, 39, 119)';
+    if (q.includes('желт') || q.includes('жёлт') || q.includes('золот')) return 'rgb(202, 138, 4)';
+    return 'rgb(79, 70, 229)';
+}
+
+function generateCode() {
+    const rawPrompt = document.getElementById('user-prompt').value.trim();
+    const promptText = rawPrompt || 'Базовый сайт с кнопкой';
+    const q = promptText.toLowerCase();
+
+    const btnColor = detectColor(q);
+    const isLight = q.includes('светл') || q.includes('бел');
+    const bgStyle = isLight
+        ? 'background: rgb(241, 245, 249); color: rgb(15, 23, 42);'
+        : 'background: radial-gradient(circle at top, rgb(30, 41, 59), rgb(11, 15, 25)); color: white;';
+    const cardBg = isLight ? 'white' : 'rgba(255, 255, 255, 0.08)';
+
+    let titleText = extractQuotedText(rawPrompt, '');
+    if (!titleText) {
+        if (q.includes('калькулятор')) titleText = 'Калькулятор';
+        else if (q.includes('кликер') || q.includes('игр')) titleText = 'Мини-игра Кликер';
+        else if (q.includes('вход') || q.includes('форм')) titleText = 'Вход в аккаунт';
+        else if (q.includes('новый год') || q.includes('новогод')) titleText = 'С Новым Годом!';
+        else titleText = 'Добро пожаловать на сайт!';
+    }
+
+    let bodyBlocks = '';
+    let extraScript = '';
+
+    if (q.includes('калькулятор')) {
+        bodyBlocks += '<input id="calc-inp" readonly style="width:100%;padding:12px;font-size:1.3em;margin-bottom:10px;border-radius:10px;border:none;text-align:right;" value="0">';
+        bodyBlocks += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">';
+        const keys = new Array('7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+');
+        keys.forEach(function(k) {
+            bodyBlocks += '<button onclick="pressKey(\'' + k + '\')" style="padding:12px;font-size:1.1em;border-radius:10px;border:none;cursor:pointer;background:' + btnColor + ';color:white;">' + k + '</button>';
+        });
+        bodyBlocks += '</div>';
+        extraScript += 'function pressKey(k){var el=document.getElementById("calc-inp");if(k==="C"){el.value="0";}else if(k==="="){try{el.value=eval(el.value);}catch(e){el.value="Ошибка";}}else{el.value=el.value==="0"?k:el.value+k;}}';
+    } else if (q.includes('кликер') || q.includes('игр')) {
+        bodyBlocks += '<p style="font-size:1.4em;">Счёт: <strong id="score">0</strong></p>';
+        bodyBlocks += '<button onclick="addScore()" style="padding:14px 28px;font-size:1.1em;border-radius:14px;border:none;cursor:pointer;background:' + btnColor + ';color:white;font-weight:bold;">Кликни меня!</button>';
+        extraScript += 'var s=0;function addScore(){s++;document.getElementById("score").textContent=s;}';
+    } else if (q.includes('форм') || q.includes('вход') || q.includes('регистр')) {
+        bodyBlocks += '<input type="text" placeholder="Ваш логин" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid gray;">';
+        bodyBlocks += '<input type="password" placeholder="Пароль" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:10px;border:1px solid gray;">';
+        bodyBlocks += '<button onclick="alert(\'Успешный вход!\')" style="width:100%;padding:12px;border-radius:12px;border:none;cursor:pointer;background:' + btnColor + ';color:white;font-weight:bold;">Войти</button>';
+    } else {
+        bodyBlocks += '<p style="opacity:0.9;line-height:1.5;">Этот сайт создан автоматически в DanyaM Code (code.danyam.workers.dev) по вашему описанию.</p>';
+        if (q.includes('кнопк') || !q.includes('без кнопк')) {
+            bodyBlocks += '<button onclick="alert(\'Кнопка нажата!\')" style="margin-top:10px;padding:12px 26px;font-size:1.05em;border-radius:14px;border:none;cursor:pointer;background:' + btnColor + ';color:white;font-weight:bold;">Нажать</button>';
+        }
+    }
+
+    if (q.includes('снег') || q.includes('новогод')) {
+        bodyBlocks += '<canvas id="snow" style="position:fixed;inset:0;pointer-events:none;"></canvas>';
+        extraScript += 'var c=document.getElementById("snow"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;var f=new Array();for(var i=0;i<50;i++)f.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*3+1,s:Math.random()+0.5});setInterval(function(){x.clearRect(0,0,c.width,c.height);x.fillStyle="white";f.forEach(function(p){p.y+=p.s;if(p.y>c.height)p.y=0;x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill();});},30);';
+    }
+
+    const lines = new Array(
+        '<!DOCTYPE html>',
+        '<html lang="ru">',
+        '<head>',
+        '<meta charset="UTF-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+        '<title>' + titleText + '</title>',
+        '<style>',
+        'body { margin: 0; font-family: sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; ' + bgStyle + ' }',
+        '.box { background: ' + cardBg + '; padding: 28px; border-radius: 20px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.3); }',
+        '</style>',
+        '</head>',
+        '<body>',
+        '<div class="box">',
+        '<h1>' + titleText + '</h1>',
+        bodyBlocks,
+        '</div>',
+        extraScript ? '<script>' + extraScript + '<\/script>' : '',
+        '</body>',
+        '</html>'
+    );
+
+    lastGeneratedCode = lines.filter(Boolean).join('\n');
+
+    document.getElementById('reply-title').textContent = 'Вот готовый код по запросу «' + promptText + '»:';
+    document.getElementById('code-output').textContent = lastGeneratedCode;
+    document.getElementById('result-card').style.display = 'flex';
+    document.getElementById('preview-frame').srcdoc = lastGeneratedCode;
+}
+
+function copyGeneratedCode() {
+    if (!lastGeneratedCode) return;
+    navigator.clipboard.writeText(lastGeneratedCode).then(function() {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '✅ Скопировано!';
+        setTimeout(function() { btn.textContent = '📋 Скопировать код'; }, 1800);
+    });
+}
+
+function downloadHtml() {
+    if (!lastGeneratedCode) return;
+    const blob = new Blob(new Array(lastGeneratedCode), { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+}
+
+function togglePreview() {
+    const frame = document.getElementById('preview-frame');
+    frame.style.display = frame.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
