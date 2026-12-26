@@ -1,404 +1,917 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="DanyaM Code - сгенерируйте код быстро и надёжно">
-<meta name="yandex-verification" content="0225d46e7606c97f" />
-<title>DanyaM Code</title>
-<style>
-* { box-sizing: border-box; }
-body {
-    margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif;
-    background: rgb(11, 15, 25); color: rgb(241, 245, 249);
-    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
-}
-header {
-    background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid rgba(250, 204, 21, 0.25);
-    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; z-index: 20;
-}
-.menu-btn {
-    background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
-    color: white; width: 38px; height: 38px; border-radius: 10px; font-size: 1.25em;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-}
-.brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.logo { font-size: 1.25em; font-weight: bold; color: rgb(253, 224, 71); letter-spacing: 0.4px; }
-.curious-star {
-    width: 24px; height: 24px; fill: rgb(253, 224, 71);
-    filter: drop-shadow(0 0 8px rgb(250, 204, 21)) drop-shadow(0 0 16px rgba(250, 204, 21, 0.8));
-}
-.curious-star-lg {
-    width: 54px; height: 54px; fill: rgb(253, 224, 71);
-    filter: drop-shadow(0 0 14px rgb(250, 204, 21)) drop-shadow(0 0 28px rgba(250, 204, 21, 0.85));
-}
-.sidebar-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 90;
-}
-.sidebar {
-    position: fixed; top: 0; left: -270px; width: 260px; height: 100%;
-    background: rgb(15, 23, 42); border-right: 1px solid rgba(250, 204, 21, 0.25);
-    padding: 18px 14px; display: flex; flex-direction: column; gap: 10px;
-    transition: left 0.25s ease; z-index: 100;
-}
-.sidebar.open { left: 0; }
-.side-header { display: flex; align-items: center; gap: 8px; padding: 6px 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); font-weight: bold; color: rgb(253, 224, 71); }
-.side-item {
-    background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);
-    color: white; padding: 12px 14px; border-radius: 12px; font-size: 0.98em;
-    text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px;
-}
-.side-item:hover { border-color: rgb(250, 204, 21); background: rgba(250, 204, 21, 0.12); }
-.view-section { flex: 1; display: none; flex-direction: column; overflow: hidden; }
-.view-section.active { display: flex; }
-.home-screen {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center; gap: 14px; max-width: 680px; margin: 0 auto;
-}
-.home-title { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 2em; font-weight: bold; color: rgb(254, 240, 138); text-shadow: 0 0 18px rgba(250, 204, 21, 0.45); }
-.home-desc { color: rgb(203, 213, 225); font-size: 1.05em; line-height: 1.5; max-width: 500px; }
-.start-btn {
-    background: linear-gradient(135deg, rgb(250, 204, 21), rgb(202, 138, 4));
-    color: rgb(15, 23, 42); border: none; padding: 13px 28px; border-radius: 14px;
-    font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 8px;
-}
-.chat-box {
-    flex: 1; overflow-y: auto; padding: 18px 14px; max-width: 860px; width: 100%;
-    margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
-}
-.msg { max-width: 92%; padding: 14px 16px; border-radius: 18px; line-height: 1.45; font-size: 0.98em; }
-.msg-user {
-    align-self: flex-end; background: linear-gradient(135deg, rgb(99, 102, 241), rgb(79, 70, 229));
-    color: white; border-bottom-right-radius: 4px;
-}
-.msg-bot {
-    align-self: flex-start; background: rgb(23, 32, 50);
-    border: 1px solid rgba(148, 163, 184, 0.2); border-bottom-left-radius: 4px;
-    display: flex; flex-direction: column; gap: 10px;
-}
-.msg-bot-code { width: 100%; }
-.bot-title { font-weight: bold; color: rgb(253, 224, 71); }
-pre {
-    margin: 0; background: rgb(8, 12, 22); border: 1px solid rgb(51, 65, 85);
-    border-radius: 12px; padding: 12px; overflow-x: auto; max-height: 280px;
-    font-family: Consolas, Monaco, monospace; font-size: 0.86em; color: rgb(134, 239, 172);
-}
-.msg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.act-btn { background: rgb(51, 65, 85); color: white; border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.88em; font-weight: bold; cursor: pointer; }
-.act-btn-green { background: rgb(16, 185, 129); }
-iframe.preview-frame { width: 100%; height: 240px; border: 1px solid rgb(51, 65, 85); border-radius: 12px; background: white; display: none; }
-.input-area { background: rgb(15, 23, 42); border-top: 1px solid rgba(148, 163, 184, 0.2); padding: 12px 14px; display: flex; justify-content: center; }
-.input-wrap { max-width: 860px; width: 100%; display: flex; gap: 10px; align-items: flex-end; background: rgb(30, 41, 59); border: 1px solid rgb(71, 85, 105); border-radius: 22px; padding: 6px 8px 6px 16px; }
-textarea { flex: 1; background: transparent; border: none; color: white; font-size: 1em; font-family: inherit; resize: none; outline: none; max-height: 110px; padding: 8px 0; }
-.send-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: linear-gradient(135deg, rgb(250, 204, 21), rgb(202, 138, 4)); color: rgb(15, 23, 42); font-size: 1.2em; font-weight: bold; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 120; align-items: center; justify-content: center; padding: 18px; }
-.modal-card { background: rgb(23, 32, 50); border: 1px solid rgb(250, 204, 21); border-radius: 20px; padding: 24px; max-width: 480px; width: 100%; line-height: 1.5; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DanyaM Code — сгенерируйте код быстро и надёжно">
+  <meta name="yandex-verification" content="0225d46e7606c97f" />
+  <title>DanyaM Code</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: rgb(11, 15, 25); color: rgb(241, 245, 249);
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 20;
+    }
+    .menu-btn {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+      color: white; width: 38px; height: 38px; border-radius: 10px; font-size: 1.25em;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .logo { font-size: 1.25em; font-weight: bold; color: rgb(253, 224, 71); letter-spacing: 0.4px; }
+    .curious-star {
+      width: 24px; height: 24px; fill: rgb(253, 224, 71);
+      filter: drop-shadow(0 0 8px rgb(250, 204, 21)) drop-shadow(0 0 16px rgba(250, 204, 21, 0.8));
+    }
+    .curious-star-lg {
+      width: 54px; height: 54px; fill: rgb(253, 224, 71);
+      filter: drop-shadow(0 0 14px rgb(250, 204, 21)) drop-shadow(0 0 28px rgba(250, 204, 21, 0.85));
+    }
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 90;
+    }
+    .sidebar {
+      position: fixed; top: 0; left: -275px; width: 265px; height: 100%;
+      background: rgb(15, 23, 42); border-right: 1px solid rgba(250, 204, 21, 0.25);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 10px;
+      transition: left 0.25s ease; z-index: 100;
+    }
+    .sidebar.open { left: 0; }
+    .side-header {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2); font-weight: bold; color: rgb(253, 224, 71);
+    }
+    .side-item {
+      background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);
+      color: white; padding: 12px 14px; border-radius: 12px; font-size: 0.98em;
+      text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .side-item:hover { border-color: rgb(250, 204, 21); background: rgba(250, 204, 21, 0.12); }
+    .badge-count {
+      background: rgb(250, 204, 21); color: rgb(15, 23, 42); font-size: 0.8em;
+      font-weight: bold; padding: 2px 8px; border-radius: 999px;
+    }
+    .view-section { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .view-section.active { display: flex; }
+    .scroll-container {
+      flex: 1; overflow-y: auto; padding: 20px 16px; max-width: 860px; width: 100%; margin: 0 auto;
+    }
+    .home-screen {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; gap: 14px; max-width: 680px; margin: 0 auto;
+    }
+    .home-title {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 2em; font-weight: bold; color: rgb(253, 224, 71);
+    }
+    .home-desc { color: rgb(203, 213, 225); font-size: 1.05em; line-height: 1.5; max-width: 500px; }
+    .start-btn {
+      background: linear-gradient(135deg, rgb(250, 204, 21), rgb(202, 138, 4));
+      color: rgb(15, 23, 42); border: none; padding: 13px 28px; border-radius: 14px;
+      font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 8px;
+    }
+    .chat-box {
+      flex: 1; overflow-y: auto; padding: 18px 14px; max-width: 860px; width: 100%;
+      margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+    }
+    .msg { max-width: 92%; padding: 14px 16px; border-radius: 18px; line-height: 1.45; font-size: 0.98em; }
+    .msg-user {
+      align-self: flex-end; background: linear-gradient(135deg, rgb(99, 102, 241), rgb(79, 70, 229));
+      color: white; border-bottom-right-radius: 4px;
+    }
+    .msg-bot {
+      align-self: flex-start; background: rgb(23, 32, 50);
+      border: 1px solid rgba(148, 163, 184, 0.2); border-bottom-left-radius: 4px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg-bot-code { width: 100%; }
+    .bot-title { font-weight: bold; color: rgb(253, 224, 71); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .lang-pill {
+      font-size: 0.78em; background: rgba(250, 204, 21, 0.15); color: rgb(253, 224, 71);
+      border: 1px solid rgba(250, 204, 21, 0.4); padding: 2px 8px; border-radius: 8px;
+    }
+    pre {
+      margin: 0; background: rgb(8, 12, 22); border: 1px solid rgb(51, 65, 85);
+      border-radius: 12px; padding: 12px; overflow-x: auto; max-height: 260px;
+      font-family: Consolas, Monaco, monospace; font-size: 0.85em; color: rgb(134, 239, 172);
+    }
+    .msg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .act-btn {
+      background: rgb(51, 65, 85); color: white; border: none; padding: 8px 13px;
+      border-radius: 10px; font-size: 0.88em; cursor: pointer;
+    }
+    .act-btn:hover { background: rgb(71, 85, 105); }
+    .act-btn-green { background: rgb(16, 185, 129); }
+    .act-btn-gold { background: rgba(250, 204, 21, 0.2); border: 1px solid rgb(250, 204, 21); color: rgb(253, 224, 71); }
+    iframe.preview-frame {
+      width: 100%; height: 260px; border: 1px solid rgb(51, 65, 85);
+      border-radius: 12px; background: white; display: none;
+    }
+    .input-area {
+      background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 12px 14px; display: flex; justify-content: center;
+    }
+    .input-wrap {
+      max-width: 860px; width: 100%; display: flex; gap: 10px; align-items: flex-end;
+      background: rgb(30, 41, 59); border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px; padding: 8px 10px;
+    }
+    textarea {
+      flex: 1; background: transparent; border: none; color: white; font-size: 1em;
+      font-family: inherit; resize: none; outline: none; max-height: 110px;
+    }
+    .send-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, rgb(250, 204, 21), rgb(202, 138, 4));
+      color: rgb(15, 23, 42); font-weight: bold; font-size: 1.15em; cursor: pointer;
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      z-index: 120; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: rgb(23, 32, 50); border: 1px solid rgb(250, 204, 21);
+      border-radius: 20px; padding: 22px; max-width: 480px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .bind-option {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px;
+      background: rgb(15, 23, 42); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+    }
+    .bind-option input { margin-top: 4px; width: 18px; height: 18px; accent-color: rgb(250, 204, 21); }
+    .bind-title { font-weight: bold; color: rgb(253, 224, 71); font-size: 0.98em; }
+    .bind-desc { font-size: 0.85em; color: rgb(203, 213, 225); margin-top: 3px; }
+    .settings-group {
+      background: rgb(23, 32, 50); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .settings-group h3 { margin: 0 0 12px; color: rgb(253, 224, 71); font-size: 1.1em; }
+    .field-label { display: block; font-size: 0.9em; color: rgb(203, 213, 225); margin-bottom: 6px; }
+    select.styled-select {
+      width: 100%; padding: 11px 12px; border-radius: 12px; background: rgb(15, 23, 42);
+      color: white; border: 1px solid rgba(148, 163, 184, 0.35); font-size: 0.98em; margin-bottom: 12px;
+    }
+    .saved-card {
+      background: rgb(23, 32, 50); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px; padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .active-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mod-tag {
+      font-size: 0.76em; background: rgba(16, 185, 129, 0.18); color: rgb(110, 231, 183);
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 8px; border-radius: 6px;
+    }
+  </style>
 </head>
 <body>
-<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMenu(false)"></div>
-<aside class="sidebar" id="sidebar">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" id="sidebar">
     <div class="side-header">
-        <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
-        <span>DanyaM Code AI</span>
+      <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
+      <span>DanyaM Code AI</span>
     </div>
-    <button class="side-item" onclick="switchTab('home')">🏠 Главная</button>
-    <button class="side-item" onclick="startNewProject()">+ Новый проект</button>
-    <button class="side-item" onclick="openHelp()">? Помощь</button>
-</aside>
+    <button class="side-item" onclick="switchTab('home')"><span data-i18n="menu_home">🏠 Главная</span></button>
+    <button class="side-item" onclick="startNewProject()"><span data-i18n="menu_new">✨ Новый проект</span></button>
+    <button class="side-item" id="menu-codes-btn" style="display:none;" onclick="openSavedCodes()">
+      <span data-i18n="menu_codes">💾 Коды</span>
+      <span class="badge-count" id="codes-badge">0</span>
+    </button>
+    <button class="side-item" onclick="switchTab('settings')"><span data-i18n="menu_settings">⚙️ Настройки</span></button>
+    <button class="side-item" onclick="openHelp()"><span data-i18n="menu_help">❓ Помощь</span></button>
+  </aside>
 
-<header>
+  <header>
     <button class="menu-btn" onclick="toggleMenu(true)" title="Меню">☰</button>
     <div class="brand-wrap" onclick="switchTab('home')">
-        <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
-        <div class="logo">DanyaM Code AI</div>
+      <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
+      <div class="logo">DanyaM Code AI</div>
     </div>
-    <div style="width:38px;"></div>
-</header>
+    <div style="width: 38px;"></div>
+  </header>
 
-<section class="view-section active" id="view-home">
+  <section class="view-section active" id="view-home">
     <div class="home-screen">
-        <div class="home-title">
-            <svg class="curious-star-lg" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
-            <span>DanyaM Code AI</span>
-        </div>
-        <div class="home-desc">
-            DanyaM Code — сгенерируйте код быстро и надёжно. Опишите нужный сайт, кнопку, игру, таймер или калькулятор, и я сразу соберу готовый код.
-        </div>
-        <button class="start-btn" onclick="startNewProject()">+ Новый проект</button>
+      <div class="home-title">
+        <svg class="curious-star-lg" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
+        <span>DanyaM Code AI</span>
+      </div>
+      <div class="home-desc" data-i18n="home_desc">
+        DanyaM Code — сгенерируйте код быстро и надёжно. Опишите нужный сайт, кнопку, игру, таймер или калькулятор.
+      </div>
+      <button class="start-btn" onclick="startNewProject()" data-i18n="home_start">✨ Новый проект</button>
     </div>
-</section>
+  </section>
 
-<section class="view-section" id="view-chat">
+  <section class="view-section" id="view-chat">
     <div class="chat-box" id="chat-box"></div>
     <div class="input-area">
-        <div class="input-wrap">
-            <textarea id="prompt-input" rows="1" placeholder="Напишите сообщение..." onkeydown="handleEnter(event)"></textarea>
-            <button class="send-btn" onclick="sendMessage()" title="Отправить">➤</button>
-        </div>
+      <div class="input-wrap">
+        <textarea id="prompt-input" rows="1" placeholder="Напишите сообщение..." onkeydown="handleEnter(event)"></textarea>
+        <button class="send-btn" onclick="sendMessage()" title="Отправить">➤</button>
+      </div>
     </div>
-</section>
+  </section>
 
-<div class="modal-bg" id="help-modal" onclick="if(event.target===this) closeHelp()">
+  <section class="view-section" id="view-codes">
+    <div class="scroll-container">
+      <h2 style="color:rgb(253,224,71);margin-top:0;" data-i18n="codes_title">💾 Сохранённые коды</h2>
+      <div id="saved-codes-list"></div>
+    </div>
+  </section>
+
+  <section class="view-section" id="view-settings">
+    <div class="scroll-container">
+      <h2 style="color:rgb(253,224,71);margin-top:0;" data-i18n="settings_title">⚙️ Настройки DanyaM Code</h2>
+
+      <div class="settings-group">
+        <h3 data-i18n="set_site_lang_h">🌐 Язык сайта (Site Language)</h3>
+        <label class="field-label" data-i18n="set_site_lang_l">Выберите язык интерфейса:</label>
+        <select class="styled-select" id="cfg-site-lang" onchange="saveSettings()">
+          <option value="ru">Русский (Russian)</option>
+          <option value="en">English (Английский)</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <h3 data-i18n="set_prog_lang_h">💻 Язык программирования (Programming Language)</h3>
+        <label class="field-label" data-i18n="set_prog_lang_l">На каком языке DanyaM Code AI будет писать код:</label>
+        <select class="styled-select" id="cfg-prog-lang" onchange="saveSettings()">
+          <option value="html">HTML / CSS / JS (Веб-сайт)</option>
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript (Node / Console)</option>
+          <option value="cpp">C++</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <h3 data-i18n="set_ai_h">🤖 Настройки DanyaM Code AI</h3>
+        <label class="field-label" data-i18n="set_ai_diff">Сложность и объём кода:</label>
+        <select class="styled-select" id="cfg-complexity" onchange="saveSettings()">
+          <option value="simple">Простой (компактный и понятный код)</option>
+          <option value="medium" selected>Средний (с комментариями и стилями)</option>
+          <option value="advanced">Продвинутый (расширенная логика и анимации)</option>
+        </select>
+
+        <label class="field-label" data-i18n="set_ai_tone">Стиль ответов ИИ:</label>
+        <select class="styled-select" id="cfg-tone" onchange="saveSettings()">
+          <option value="friendly" selected>Дружелюбный (подробно объясняет)</option>
+          <option value="strict">Краткий (сразу выдаёт готовый код)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-bg" id="bind-modal" onclick="if(event.target===this) closeBindModal()">
     <div class="modal-card">
-        <div style="display:flex;align-items:center;gap:8px;font-size:1.25em;font-weight:bold;color:rgb(253,224,71);margin-bottom:10px;">
-            <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
-            <span>Помощь — DanyaM Code AI</span>
-        </div>
-        <p><strong>Как создавать код:</strong><br>Нажмите «+ Новый проект» и напишите простыми словами, что нужно сделать (например: «Сделай сайт с красной кнопкой», «Сделай калькулятор», «Сделай кликер» или «Новогодний сайт со снегом»).</p>
-        <p><strong>Общение:</strong><br>Вы также можете поздороваться или спросить «Кто ты такой?» и «Как дела?».</p>
-        <button class="start-btn" style="width:100%;margin-top:10px;" onclick="closeHelp()">Понятно</button>
-    </div>
-</div>
-<script>
-const generatedStore = new Array();
+      <div style="font-size:1.2em;font-weight:bold;color:rgb(253,224,71);margin-bottom:6px;">
+        📎 Привязки
+      </div>
+      <div style="font-size:0.88em;color:rgb(203,213,225);margin-bottom:14px;">
+        Выберите инструменты, которые встроятся в ваш код:
+      </div>
 
-function toggleMenu(show) {
-    const sb = document.getElementById('sidebar');
-    const ov = document.getElementById('sidebar-overlay');
-    if (show) {
+      <label class="bind-option">
+        <input type="checkbox" id="chk-codeai">
+        <div>
+          <div class="bind-title">🤖 Code AI</div>
+          <div class="bind-desc">Привязка плавающего ИИ-ассистента прямо к вашему сайту.</div>
+        </div>
+      </label>
+
+      <label class="bind-option">
+        <input type="checkbox" id="chk-console">
+        <div>
+          <div class="bind-title">🛠 Syntax Console</div>
+          <div class="bind-desc">Встроенная консоль внизу экрана, которая ищет и показывает ошибки кода.</div>
+        </div>
+      </label>
+
+      <label class="bind-option">
+        <input type="checkbox" id="chk-webinfo">
+        <div>
+          <div class="bind-title">❓ Web+info</div>
+          <div class="bind-desc">Анализирует сайт и добавляет вкладку «?» с подробной информацией о странице.</div>
+        </div>
+      </label>
+
+      <label class="bind-option">
+        <input type="checkbox" id="chk-htmlset">
+        <div>
+          <div class="bind-title">📐 HTML Settings</div>
+          <div class="bind-desc">Специальная настройка HTML-разметки, метатегов и адаптивности.</div>
+        </div>
+      </label>
+
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="start-btn" style="flex:1;margin:0;padding:11px;" onclick="applyBindings()">Сохранить</button>
+        <button class="act-btn" style="padding:11px 16px;" onclick="closeBindModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="help-modal" onclick="if(event.target===this) closeHelp()">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;gap:8px;font-size:1.25em;font-weight:bold;color:rgb(253,224,71);margin-bottom:12px;">
+        <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
+        <span>Помощь — DanyaM Code AI</span>
+      </div>
+      <p><strong>1. Генерация кода:</strong><br>Нажмите «✨ Новый проект» и опишите задачу (например: «Создай калькулятор» или «Сделай кликер»).</p>
+      <p><strong>2. Вкладка «💾 Коды» и 📎 Привязки:</strong><br>После создания кода в меню появится раздел «💾 Коды». Там через кнопку «📎 Привязки» можно добавить <em>Code AI</em>, <em>Syntax Console</em>, <em>Web+info</em> и <em>HTML Settings</em>.</p>
+      <p><strong>3. Настройки ⚙️:</strong><br>В меню можно поменять язык сайта, язык программирования (HTML, Python, JS, C++) и сложность ответов ИИ.</p>
+      <button class="start-btn" style="width:100%;margin-top:10px;" onclick="closeHelp()">Понятно</button>
+    </div>
+  </div>
+  <script>
+    let generatedStore = [];
+    let currentBindId = null;
+
+    let appSettings = {
+      siteLang: 'ru',
+      progLang: 'html',
+      complexity: 'medium',
+      tone: 'friendly'
+    };
+
+    const i18n = {
+      ru: {
+        menu_home: '🏠 Главная',
+        menu_new: '✨ Новый проект',
+        menu_codes: '💾 Коды',
+        menu_settings: '⚙️ Настройки',
+        menu_help: '❓ Помощь',
+        home_desc: 'DanyaM Code — сгенерируйте код быстро и надёжно. Опишите нужный сайт, кнопку, игру, таймер или калькулятор.',
+        home_start: '✨ Новый проект',
+        codes_title: '💾 Сохранённые коды',
+        settings_title: '⚙️ Настройки DanyaM Code',
+        set_site_lang_h: '🌐 Язык сайта (Site Language)',
+        set_site_lang_l: 'Выберите язык интерфейса:',
+        set_prog_lang_h: '💻 Язык программирования (Programming Language)',
+        set_prog_lang_l: 'На каком языке DanyaM Code AI будет писать код:',
+        set_ai_h: ' Настройки DanyaM Code AI',
+        set_ai_diff: 'Сложность и объём кода:',
+        set_ai_tone: 'Стиль ответов ИИ:'
+      },
+      en: {
+        menu_home: '🏠 Home',
+        menu_new: '✨ New Project',
+        menu_codes: '💾 Codes',
+        menu_settings: '⚙️ Settings',
+        menu_help: '❓ Help',
+        home_desc: 'DanyaM Code — generate code fast and reliably. Describe any website, button, game, timer, or calculator.',
+        home_start: '✨ New Project',
+        codes_title: '💾 Saved Codes',
+        settings_title: '⚙️ DanyaM Code Settings',
+        set_site_lang_h: '🌐 Site Language',
+        set_site_lang_l: 'Choose interface language:',
+        set_prog_lang_h: '💻 Programming Language',
+        set_prog_lang_l: 'Select target programming language for DanyaM Code AI:',
+        set_ai_h: ' DanyaM Code AI Settings',
+        set_ai_diff: 'Code complexity & detail:',
+        set_ai_tone: 'AI response style:'
+      }
+    };
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem('danyam_codes_v2');
+        if (saved) generatedStore = JSON.parse(saved);
+        const cfg = localStorage.getItem('danyam_cfg_v2');
+        if (cfg) appSettings = Object.assign(appSettings, JSON.parse(cfg));
+      } catch (e) {}
+
+      document.getElementById('cfg-site-lang').value = appSettings.siteLang;
+      document.getElementById('cfg-prog-lang').value = appSettings.progLang;
+      document.getElementById('cfg-complexity').value = appSettings.complexity;
+      document.getElementById('cfg-tone').value = appSettings.tone;
+
+      applyLanguage();
+      updateCodesMenuBadge();
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem('danyam_codes_v2', JSON.stringify(generatedStore));
+      } catch (e) {}
+      updateCodesMenuBadge();
+    }
+
+    function saveSettings() {
+      appSettings.siteLang = document.getElementById('cfg-site-lang').value;
+      appSettings.progLang = document.getElementById('cfg-prog-lang').value;
+      appSettings.complexity = document.getElementById('cfg-complexity').value;
+      appSettings.tone = document.getElementById('cfg-tone').value;
+      try {
+        localStorage.setItem('danyam_cfg_v2', JSON.stringify(appSettings));
+      } catch (e) {}
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const dict = i18n[appSettings.siteLang] || i18n.ru;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('prompt-input').placeholder =
+        appSettings.siteLang === 'en' ? 'Write a prompt...' : 'Напишите сообщение...';
+    }
+
+    function updateCodesMenuBadge() {
+      const btn = document.getElementById('menu-codes-btn');
+      const badge = document.getElementById('codes-badge');
+      if (generatedStore.length > 0) {
+        btn.style.display = 'flex';
+        badge.textContent = generatedStore.length;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    function toggleMenu(show) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (show) {
         sb.classList.add('open');
         ov.style.display = 'block';
-    } else {
+      } else {
         sb.classList.remove('open');
         ov.style.display = 'none';
+      }
     }
-}
 
-function switchTab(tabName) {
-    toggleMenu(false);
-    document.getElementById('view-home').classList.remove('active');
-    document.getElementById('view-chat').classList.remove('active');
-    document.getElementById('view-' + tabName).classList.add('active');
-}
+    function switchTab(tabName) {
+      toggleMenu(false);
+      ['home', 'chat', 'codes', 'settings'].forEach(function(t) {
+        document.getElementById('view-' + t).classList.remove('active');
+      });
+      document.getElementById('view-' + tabName).classList.add('active');
+    }
 
-function startNewProject() {
-    const chat = document.getElementById('chat-box');
-    chat.innerHTML = '<div class="msg msg-bot"><div class="bot-title">DanyaM Code AI</div><div>Новый проект открыт! Напиши, какой код нужно создать, или задай вопрос.</div></div>';
-    switchTab('chat');
-}
+    function startNewProject() {
+      const chat = document.getElementById('chat-box');
+      const greeting = appSettings.siteLang === 'en'
+        ? 'New project started! Tell me what code to create (' + appSettings.progLang.toUpperCase() + ').'
+        : 'Новый проект открыт! Напишите, что нужно создать (выбран язык: ' + appSettings.progLang.toUpperCase() + ').';
+      chat.innerHTML = '<div class="msg msg-bot"><div class="bot-title">DanyaM Code AI</div>' + greeting + '</div>';
+      switchTab('chat');
+    }
 
-function openHelp() {
-    toggleMenu(false);
-    document.getElementById('help-modal').style.display = 'flex';
-}
+    function openSavedCodes() {
+      renderSavedCodesList();
+      switchTab('codes');
+    }
 
-function closeHelp() {
-    document.getElementById('help-modal').style.display = 'none';
-}
+    function openHelp() {
+      toggleMenu(false);
+      document.getElementById('help-modal').style.display = 'flex';
+    }
 
-function handleEnter(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    function closeHelp() {
+      document.getElementById('help-modal').style.display = 'none';
+    }
+
+    function handleEnter(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
+      }
     }
-}
 
-function getChatReply(rawText) {
-    const clean = rawText.toLowerCase().replace(/[?!.,]/g, '').trim();
-    if (clean === 'кто ты такой' || clean === 'кто ты') {
-        return 'Я DanyaM Code AI, помогаю с кодом для тех кто не умеет программировать. Что сделаешь первым?';
-    }
-    if (clean === 'привет' || clean === 'здравствуй' || clean === 'здравствуйте') {
-        return 'Привет! Я DanyaM Code AI, Я помогаю с кодом тем, у кого не очень глубокие знания программирования. Хочешь ли ты что-то написать?';
-    }
-    if (clean === 'как дела' || clean === 'как твои дела') {
+    function getChatReply(rawText) {
+      const clean = rawText.toLowerCase().replace(/[?!.,]/g, '').trim();
+      if (clean === 'кто ты такой' || clean === 'кто ты') {
+        return 'Я DanyaM Code AI, помогаю с кодом для тех, кто не умеет программировать. Что сделаешь первым?';
+      }
+      if (clean === 'привет' || clean === 'здравствуй' || clean === 'здравствуйте') {
+        return 'Привет! Я DanyaM Code AI, помогаю писать код на HTML, Python, JS и C++. Хочешь что-то создать?';
+      }
+      if (clean === 'как дела' || clean === 'как твои дела') {
         return 'На это мне трудно сказать. Я же программа. Но мне и так хорошо сидеть на сервере.';
-    }
-    if (clean === 'пока' || clean === 'до свидания') {
+      }
+      if (clean === 'пока' || clean === 'до свидания') {
         return 'Пока, до новых встреч!';
+      }
+      return null;
     }
-    return null;
-}
 
-function isCodeRequest(rawText) {
-    const q = rawText.toLowerCase();
-    const keywords = new Array(
+    function isCodeRequest(rawText) {
+      const q = rawText.toLowerCase();
+      const keywords = [
         'сделай', 'создай', 'напиши', 'код', 'сайт', 'страниц', 'кнопк',
         'магазин', 'карточк', 'товар', 'таймер', 'задач', 'дел', 'todo',
         'пианин', 'парол', 'калькулятор', 'кликер', 'игр', 'форм', 'вход',
-        'снег', 'новогод', 'открытк', 'визитк', 'тест', 'викторин', 'html'
-    );
-    return keywords.some(function(word) { return q.includes(word); });
-}
-
-function extractQuotedText(str, fallback) {
-    const match = str.match(/["«']([^"»']+)["»']/);
-    return match ? match.at(1) : fallback;
-}
-
-function detectColor(q) {
-    if (q.includes('красн')) return 'rgb(220, 38, 38)';
-    if (q.includes('зелен') || q.includes('зелён')) return 'rgb(22, 163, 74)';
-    if (q.includes('син') || q.includes('голуб')) return 'rgb(37, 99, 235)';
-    if (q.includes('оранж')) return 'rgb(234, 88, 12)';
-    if (q.includes('фиолет')) return 'rgb(124, 58, 237)';
-    if (q.includes('розов')) return 'rgb(219, 39, 119)';
-    if (q.includes('желт') || q.includes('жёлт') || q.includes('золот')) return 'rgb(202, 138, 4)';
-    return 'rgb(79, 70, 229)';
-}
-
-function buildHtmlCode(rawPrompt) {
-    const q = rawPrompt.toLowerCase();
-    const btnColor = detectColor(q);
-    const isLight = q.includes('светл') || q.includes('бел');
-    const bgCss = isLight
-        ? 'background: rgb(241, 245, 249); color: rgb(15, 23, 42);'
-        : 'background: radial-gradient(circle at top, rgb(30, 41, 59), rgb(10, 15, 28)); color: white;';
-    const cardCss = isLight ? 'background: white; border: 1px solid rgb(226, 232, 240);' : 'background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255,255,255,0.15);';
-
-    let titleText = extractQuotedText(rawPrompt, '');
-    if (!titleText) {
-        if (q.includes('магазин')) titleText = 'Интернет-магазин';
-        else if (q.includes('таймер')) titleText = 'Обратный отсчёт';
-        else if (q.includes('задач') || q.includes('дел') || q.includes('todo')) titleText = 'Список задач';
-        else if (q.includes('пианин')) titleText = 'Музыкальное пианино';
-        else if (q.includes('парол')) titleText = 'Генератор паролей';
-        else if (q.includes('калькулятор')) titleText = 'Калькулятор';
-        else if (q.includes('кликер') || q.includes('игр')) titleText = 'Супер Кликер';
-        else if (q.includes('новый год') || q.includes('новогод')) titleText = 'С Новым Годом!';
-        else titleText = 'Мой новый сайт';
+        'снег', 'новогод', 'открытк', 'визитк', 'тест', 'викторин', 'html',
+        'python', 'питон', 'c++', 'скрипт', 'программ', 'create', 'make', 'build'
+      ];
+      return keywords.some(function(word) { return q.includes(word); });
     }
 
-    let blocks = '';
-    let scripts = '';
+    function extractQuotedText(str, fallback) {
+      const match = str.match(/«([^»]+)»/) || str.match(/"([^"]+)"/) || str.match(/'([^']+)'/);
+      return match ? match[1] : fallback;
+    }
 
-    if (q.includes('карточк') || q.includes('магазин') || q.includes('товар')) {
-        blocks += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0;">';
-        const items = new Array('Товар 1 • 990 ₽', 'Товар 2 • 1 490 ₽', 'Товар 3 • 2 190 ₽');
-        items.forEach(function(item) {
-            blocks += '<div style="padding:12px;border-radius:12px;' + cardCss + '"><h4>' + item + '</h4><button onclick="alert(\'Добавлено\')" style="padding:8px 14px;border:none;border-radius:8px;background:' + btnColor + ';color:white;cursor:pointer;">Купить</button></div>';
-        });
-        blocks += '</div>';
-    } else if (q.includes('таймер')) {
-        blocks += '<div style="font-size:2.2em;font-weight:bold;margin:14px 0;" id="t-val">01:00</div>';
-        blocks += '<button onclick="startT()" style="padding:10px 22px;border:none;border-radius:12px;background:' + btnColor + ';color:white;font-weight:bold;cursor:pointer;">Старт</button>';
-        scripts += 'var s=60,iv=null;function startT(){clearInterval(iv);s=60;iv=setInterval(function(){s--;var m=Math.floor(s/60),r=s%60;document.getElementById("t-val").textContent=(m<10?"0"+m:m)+":"+(r<10?"0"+r:r);if(s<=0)clearInterval(iv);},1000);}';
-    } else if (q.includes('задач') || q.includes('дел') || q.includes('todo')) {
-        blocks += '<div style="display:flex;gap:8px;margin:12px 0;"><input id="td-i" placeholder="Задача..." style="flex:1;padding:10px;border-radius:10px;border:1px solid gray;"><button onclick="addTd()" style="padding:10px 16px;border:none;border-radius:10px;background:' + btnColor + ';color:white;font-weight:bold;">+</button></div>';
-        blocks += '<ul id="td-l" style="text-align:left;padding-left:20px;line-height:1.8;"><li>Первая задача</li></ul>';
-        scripts += 'function addTd(){var i=document.getElementById("td-i");if(!i.value.trim())return;var li=document.createElement("li");li.textContent=i.value;document.getElementById("td-l").appendChild(li);i.value="";}';
-    } else if (q.includes('пианин')) {
-        blocks += '<div style="display:flex;gap:6px;justify-content:center;margin:16px 0;">';
-        const freqs = new Array(261.6, 293.6, 329.6, 349.2, 392.0, 440.0, 493.8);
-        freqs.forEach(function(f, idx) {
-            blocks += '<button onclick="tn(' + f + ')" style="width:36px;height:105px;border-radius:0 0 8px 8px;border:1px solid gray;background:white;color:black;font-weight:bold;cursor:pointer;">' + (idx + 1) + '</button>';
-        });
-        blocks += '</div>';
-        scripts += 'function tn(f){var c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.4);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.4);}';
-    } else if (q.includes('парол')) {
-        blocks += '<input id="p-out" readonly value="Нажмите кнопку" style="width:100%;padding:12px;text-align:center;font-size:1.1em;border-radius:10px;border:1px solid gray;margin:10px 0;">';
-        blocks += '<button onclick="gp()" style="padding:10px 22px;border:none;border-radius:12px;background:' + btnColor + ';color:white;font-weight:bold;">Создать пароль</button>';
-        scripts += 'function gp(){var ch="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@",p="";for(var i=0;i<12;i++)p+=ch.charAt(Math.floor(Math.random()*ch.length));document.getElementById("p-out").value=p;}';
-    } else if (q.includes('калькулятор')) {
-        blocks += '<input id="c-inp" readonly style="width:100%;padding:12px;font-size:1.3em;margin-bottom:10px;border-radius:10px;border:none;text-align:right;" value="0">';
-        blocks += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">';
-        const keys = new Array('7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+');
-        keys.forEach(function(k) {
-            blocks += '<button onclick="pk(\'' + k + '\')" style="padding:12px;font-size:1.1em;border-radius:10px;border:none;cursor:pointer;background:' + btnColor + ';color:white;">' + k + '</button>';
-        });
-        blocks += '</div>';
-        scripts += 'function pk(k){var e=document.getElementById("c-inp");if(k==="C")e.value="0";else if(k==="="){try{e.value=eval(e.value);}catch(x){e.value="Ошибка";}}else e.value=e.value==="0"?k:e.value+k;}';
-    } else if (q.includes('кликер') || q.includes('игр')) {
-        blocks += '<p style="font-size:1.4em;">Счёт: <strong id="sc">0</strong></p>';
-        blocks += '<button onclick="ad()" style="padding:14px 28px;font-size:1.1em;border-radius:14px;border:none;cursor:pointer;background:' + btnColor + ';color:white;font-weight:bold;">Кликни меня!</button>';
-        scripts += 'var s=0;function ad(){s++;document.getElementById("sc").textContent=s;}';
-    } else if (q.includes('форм') || q.includes('вход')) {
-        blocks += '<input type="text" placeholder="Логин" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid gray;">';
-        blocks += '<input type="password" placeholder="Пароль" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:10px;border:1px solid gray;">';
-function sendMessage() {
-    const input = document.getElementById('prompt-input');
-    const text = input.value.trim();
-    if (!text) return;
+    function detectColor(q) {
+      if (q.includes('красн')) return 'rgb(220, 38, 38)';
+      if (q.includes('зелен') || q.includes('зелён')) return 'rgb(22, 163, 74)';
+      if (q.includes('син') || q.includes('голуб')) return 'rgb(37, 99, 235)';
+      if (q.includes('оранж')) return 'rgb(234, 88, 12)';
+      if (q.includes('фиолет')) return 'rgb(124, 58, 237)';
+      if (q.includes('розов')) return 'rgb(219, 39, 119)';
+      if (q.includes('желт') || q.includes('жёлт') || q.includes('золот')) return 'rgb(202, 138, 4)';
+      return 'rgb(79, 70, 229)';
+    }
 
-    const chat = document.getElementById('chat-box');
+    function generateByLanguage(rawPrompt) {
+      const q = rawPrompt.toLowerCase();
+      const lang = appSettings.progLang;
+      const isAdv = appSettings.complexity === 'advanced';
 
-    const userDiv = document.createElement('div');
-    userDiv.className = 'msg msg-user';
-    userDiv.textContent = text;
-    chat.appendChild(userDiv);
-    input.value = '';
+      if (lang === 'python') {
+        if (q.includes('калькулятор')) {
+          return '# DanyaM Code AI — Python Калькулятор\n' +
+            'def calculator():\n' +
+            '    print("Калькулятор DanyaM Code")\n' +
+            '    a = float(input("Первое число: "))\n' +
+            '    op = input("Операция (+, -, *, /): ")\n' +
+            '    b = float(input("Второе число: "))\n' +
+            '    if op == "+": print("Результат:", a + b)\n' +
+            '    elif op == "-": print("Результат:", a - b)\n' +
+            '    elif op == "*": print("Результат:", a * b)\n' +
+            '    elif op == "/": print("Результат:", a / b if b != 0 else "Ошибка: деление на 0")\n' +
+            '    else: print("Неизвестная операция")\n\n' +
+            'calculator()';
+        }
+        if (q.includes('парол')) {
+          return '# DanyaM Code AI — Генератор паролей на Python\n' +
+            'import random, string\n\n' +
+            'length = ' + (isAdv ? '16' : '12') + '\n' +
+            'chars = string.ascii_letters + string.digits + "!@#$%"\n' +
+            'password = "".join(random.choice(chars) for _ in range(length))\n' +
+            'print("Сгенерированный пароль:", password)';
+        }
+        return '# DanyaM Code AI — Python программа\n' +
+          '# Запрос: ' + rawPrompt + '\n\n' +
+          'def main():\n' +
+          '    print("Привет от DanyaM Code AI!")\n' +
+          '    user_name = input("Как тебя зовут? ")\n' +
+          '    print(f"Добро пожаловать, {user_name}!")\n\n' +
+          'if __name__ == "__main__":\n' +
+          '    main()';
+      }
 
-    const chatAnswer = getChatReply(text);
-    if (chatAnswer) {
+      if (lang === 'javascript') {
+        return '// DanyaM Code AI — JavaScript\n' +
+          '// Запрос: ' + rawPrompt + '\n\n' +
+          'function runApp() {\n' +
+          '  console.log("Запуск программы DanyaM Code AI...");\n' +
+          '  const items = ["Элемент 1", "Элемент 2", "Элемент 3"];\n' +
+    function buildFinalCodeWithModules(item) {
+      let code = item.baseCode;
+      if (item.lang !== 'html') return code;
+
+      const mods = item.modules || {};
+      let headInject = '';
+      let bodyInject = '';
+
+      if (mods.htmlSettings) {
+        headInject += '\n  <!-- HTML Settings -->\n' +
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+          '  <meta name="generator" content="DanyaM Code AI">\n' +
+          '  <style>html { scroll-behavior: smooth; } * { box-sizing: border-box; }</style>\n';
+      }
+
+      if (mods.codeAI) {
+        bodyInject += '\n<!-- Code AI Widget -->\n' +
+          '<button onclick="document.getElementById(\'dm-ai-box\').style.display=\'flex\'" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:999px;padding:10px 16px;font-weight:bold;cursor:pointer;">🤖 Code AI</button>\n' +
+          '<div id="dm-ai-box" style="display:none;position:fixed;bottom:64px;right:16px;width:280px;background:rgb(15,23,42);color:white;border:1px solid rgb(250,204,21);border-radius:14px;padding:12px;flex-direction:column;gap:8px;z-index:9999;font-family:sans-serif;font-size:13px;">\n' +
+          '  <div style="display:flex;justify-content:space-between;font-weight:bold;color:rgb(253,224,71);"><span>Code AI Помощник</span><span style="cursor:pointer;" onclick="this.parentElement.parentElement.style.display=\'none\'">✕</span></div>\n' +
+          '  <div id="dm-ai-log" style="background:rgb(30,41,59);padding:8px;border-radius:8px;min-height:48px;">Привет! Я встроенный Code AI. Задай вопрос по сайту.</div>\n' +
+          '  <div style="display:flex;gap:4px;"><input id="dm-ai-inp" placeholder="Вопрос..." style="flex:1;padding:6px;border-radius:6px;border:none;"><button onclick="var v=document.getElementById(\'dm-ai-inp\').value;if(v){document.getElementById(\'dm-ai-log\').textContent=\'Code AI: Сайт работает отлично! Запрос: \'+v;document.getElementById(\'dm-ai-inp\').value=\'\';}" style="background:rgb(250,204,21);border:none;border-radius:6px;padding:6px 10px;font-weight:bold;cursor:pointer;">➤</button></div>\n' +
+          '</div>\n';
+      }
+
+      if (mods.webInfo) {
+        bodyInject += '\n<!-- Web+info Module -->\n' +
+          '<button onclick="analyzeWebInfo()" title="Информация о сайте" style="position:fixed;top:14px;right:14px;z-index:9999;width:34px;height:34px;border-radius:50%;background:rgb(30,41,59);color:rgb(253,224,71);border:1px solid rgb(250,204,21);font-weight:bold;cursor:pointer;">?</button>\n' +
+          '<div id="dm-webinfo-modal" onclick="if(event.target===this)this.style.display=\'none\'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;">\n' +
+          '  <div style="background:rgb(15,23,42);color:white;border:1px solid rgb(250,204,21);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:left;">\n' +
+          '    <h3 style="margin-top:0;color:rgb(253,224,71);">ℹ️ Web+info Анализ сайта</h3>\n' +
+          '    <div id="dm-webinfo-body" style="font-size:14px;line-height:1.6;"></div>\n' +
+          '    <button onclick="document.getElementById(\'dm-webinfo-modal\').style.display=\'none\'" style="margin-top:12px;width:100%;padding:8px;background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Закрыть</button>\n' +
+          '  </div>\n' +
+          '</div>\n' +
+          '<script>\n' +
+          'function analyzeWebInfo(){\n' +
+          '  var tags = document.getElementsByTagName("*").length;\n' +
+          '  var btns = document.getElementsByTagName("button").length;\n' +
+          '  var inputs = document.getElementsByTagName("input").length;\n' +
+          '  var sizeKb = (document.documentElement.outerHTML.length / 1024).toFixed(2);\n' +
+          '  document.getElementById("dm-webinfo-body").innerHTML =\n' +
+          '    "<b>Заголовок:</b> " + document.title + "<br>" +\n' +
+          '    "<b>Всего элементов:</b> " + tags + "<br>" +\n' +
+          '    "<b>Кнопок:</b> " + btns + "<br>" +\n' +
+          '    "<b>Полей ввода:</b> " + inputs + "<br>" +\n' +
+          '    "<b>Размер кода:</b> " + sizeKb + " КБ";\n' +
+          '  document.getElementById("dm-webinfo-modal").style.display = "flex";\n' +
+          '}\n' +
+          '<\/script>\n';
+      }
+
+      if (mods.syntaxConsole) {
+        bodyInject += '\n<!-- Syntax Console Module -->\n' +
+          '<div id="dm-console" style="position:fixed;bottom:0;left:0;right:0;background:rgb(2,6,23);color:rgb(74,222,128);border-top:1px solid rgb(51,65,85);padding:6px 12px;font-family:monospace;font-size:12px;z-index:9998;max-height:70px;overflow-y:auto;text-align:left;">\n' +
+          '  <b>[Syntax Console]</b> Ошибок не обнаружено. Мониторинг активен.\n' +
+          '</div>\n' +
+          '<script>\n' +
+          'window.onerror = function(msg, url, line) {\n' +
+          '  var c = document.getElementById("dm-console");\n' +
+          '  c.style.color = "rgb(248,113,113)";\n' +
+          '  c.innerHTML += "<br>[Ошибка строка " + line + "]: " + msg;\n' +
+          '};\n' +
+          '<\/script>\n';
+      }
+
+      if (headInject && code.includes('</head>')) {
+        code = code.replace('</head>', headInject + '</head>');
+      }
+      if (bodyInject && code.includes('</body>')) {
+        code = code.replace('</body>', bodyInject + '</body>');
+      }
+      return code;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('prompt-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = document.getElementById('chat-box');
+
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg msg-user';
+      userDiv.textContent = text;
+      chat.appendChild(userDiv);
+      input.value = '';
+
+      const chatAnswer = getChatReply(text);
+      if (chatAnswer) {
         const replyDiv = document.createElement('div');
         replyDiv.className = 'msg msg-bot';
         replyDiv.textContent = chatAnswer;
         chat.appendChild(replyDiv);
         chat.scrollTop = chat.scrollHeight;
         return;
-    }
+      }
 
-    if (!isCodeRequest(text)) {
+      if (!isCodeRequest(text)) {
         const fallbackDiv = document.createElement('div');
         fallbackDiv.className = 'msg msg-bot';
-        fallbackDiv.innerHTML = '<div>Я - DanyaM Code AI. Пока что я не умею это делать. Можете обратиться к <a href="https://workers.dev" target="_blank" style="color: rgb(253, 224, 71); font-weight: bold; text-decoration: underline;">DanyaM AI</a>. DanyaM AI может обучиться вашим словам.</div>';
+        fallbackDiv.innerHTML = '<b>DanyaM Code AI:</b> Пока что я не умею это делать. Попробуйте попросить создать сайт, кнопку, таймер, пианино, калькулятор или кликер!';
         chat.appendChild(fallbackDiv);
         chat.scrollTop = chat.scrollHeight;
         return;
-    }
-    const code = buildHtmlCode(text);
-    const id = generatedStore.length;
-    generatedStore.push(code);
+      }
 
-    const botDiv = document.createElement('div');
-    botDiv.className = 'msg msg-bot msg-bot-code';
+      const rawCode = generateByLanguage(text);
+      const projectItem = {
+        id: Date.now(),
+        prompt: text,
+        lang: appSettings.progLang,
+        baseCode: rawCode,
+        modules: {
+          codeAI: false,
+          syntaxConsole: false,
+          webInfo: false,
+          htmlSettings: false
+        }
+      };
 
-    const titleDiv = document.createElement('div');
-    titleDiv.className = 'bot-title';
-    titleDiv.textContent = 'Вот готовый код по запросу «' + text + '»:';
+      generatedStore.unshift(projectItem);
+      saveStore();
 
-    const pre = document.createElement('pre');
-    pre.textContent = code;
+      const botDiv = document.createElement('div');
+      botDiv.className = 'msg msg-bot msg-bot-code';
 
-    const actions = document.createElement('div');
-    actions.className = 'msg-actions';
+      const headerNote = appSettings.tone === 'strict'
+        ? 'Код готов (' + projectItem.lang.toUpperCase() + '):'
+        : 'Вот готовый код по запросу «' + text + '» (сохранено во вкладку 💾 Коды):';
 
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'act-btn act-btn-green';
-    copyBtn.textContent = '📋 Скопировать код';
-    copyBtn.onclick = function() {
-        navigator.clipboard.writeText(generatedStore.at(id)).then(function() {
-            copyBtn.textContent = '✅ Скопировано!';
-            setTimeout(function() { copyBtn.textContent = '📋 Скопировать код'; }, 1800);
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'bot-title';
+      titleDiv.innerHTML = '<span>' + headerNote + '</span><span class="lang-pill">' + projectItem.lang.toUpperCase() + '</span>';
+
+      const pre = document.createElement('pre');
+      pre.textContent = rawCode;
+
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'act-btn act-btn-green';
+      copyBtn.textContent = '📋 Скопировать код';
+      copyBtn.onclick = function() {
+        navigator.clipboard.writeText(buildFinalCodeWithModules(projectItem)).then(function() {
+          copyBtn.textContent = '✅ Скопировано!';
+          setTimeout(function() { copyBtn.textContent = '📋 Скопировать код'; }, 1800);
         });
-    };
+      };
 
-    const dlBtn = document.createElement('button');
-    dlBtn.className = 'act-btn';
-    dlBtn.textContent = '💾 Скачать index.html';
-    dlBtn.onclick = function() {
-        const blob = new Blob(new Array(generatedStore.at(id)), { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'index.html';
-        a.click();
-    };
+      const bindBtn = document.createElement('button');
+      bindBtn.className = 'act-btn act-btn-gold';
+      bindBtn.textContent = '📎 Привязки';
+      bindBtn.onclick = function() {
+        openBindModal(projectItem.id);
+      };
 
-    const prevBtn = document.createElement('button');
-    prevBtn.className = 'act-btn';
-    prevBtn.textContent = '👁 Превью';
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'act-btn';
+      dlBtn.textContent = '💾 Скачать';
+      dlBtn.onclick = function() {
+        downloadProjectFile(projectItem);
+      };
 
-    const iframe = document.createElement('iframe');
-    iframe.className = 'preview-frame';
-    iframe.srcdoc = code;
+      actions.appendChild(copyBtn);
+      if (projectItem.lang === 'html') {
+        actions.appendChild(bindBtn);
+      }
+      actions.appendChild(dlBtn);
 
-    prevBtn.onclick = function() {
-        iframe.style.display = iframe.style.display === 'block' ? 'none' : 'block';
-    };
+      botDiv.appendChild(titleDiv);
+      botDiv.appendChild(pre);
+      botDiv.appendChild(actions);
 
-    actions.appendChild(copyBtn);
-    actions.appendChild(dlBtn);
-    actions.appendChild(prevBtn);
+      if (projectItem.lang === 'html') {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'act-btn';
+        prevBtn.textContent = '👁 Превью';
+        const iframe = document.createElement('iframe');
+        iframe.className = 'preview-frame';
+        iframe.srcdoc = buildFinalCodeWithModules(projectItem);
 
-    botDiv.appendChild(titleDiv);
-    botDiv.appendChild(pre);
-    botDiv.appendChild(actions);
-    botDiv.appendChild(iframe);
+        prevBtn.onclick = function() {
+          iframe.srcdoc = buildFinalCodeWithModules(projectItem);
+          iframe.style.display = iframe.style.display === 'block' ? 'none' : 'block';
+        };
+        actions.appendChild(prevBtn);
+        botDiv.appendChild(iframe);
+      }
 
-    chat.appendChild(botDiv);
-    chat.scrollTop = chat.scrollHeight;
-}
-</script>
+      chat.appendChild(botDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    function downloadProjectFile(item) {
+      const extMap = { html: 'index.html', python: 'main.py', javascript: 'script.js', cpp: 'main.cpp' };
+      const fileName = extMap[item.lang] || 'code.txt';
+      const finalCode = buildFinalCodeWithModules(item);
+      const blob = new Blob([finalCode], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+    }
+
+    function openBindModal(projectId) {
+      currentBindId = projectId;
+      const item = generatedStore.find(function(x) { return x.id === projectId; });
+      if (!item) return;
+
+      document.getElementById('chk-codeai').checked = !!item.modules.codeAI;
+      document.getElementById('chk-console').checked = !!item.modules.syntaxConsole;
+      document.getElementById('chk-webinfo').checked = !!item.modules.webInfo;
+      document.getElementById('chk-htmlset').checked = !!item.modules.htmlSettings;
+
+      document.getElementById('bind-modal').style.display = 'flex';
+    }
+
+    function closeBindModal() {
+      document.getElementById('bind-modal').style.display = 'none';
+      currentBindId = null;
+    }
+
+    function applyBindings() {
+      if (!currentBindId) return;
+      const item = generatedStore.find(function(x) { return x.id === currentBindId; });
+      if (item) {
+        item.modules.codeAI = document.getElementById('chk-codeai').checked;
+        item.modules.syntaxConsole = document.getElementById('chk-console').checked;
+        item.modules.webInfo = document.getElementById('chk-webinfo').checked;
+        item.modules.htmlSettings = document.getElementById('chk-htmlset').checked;
+        saveStore();
+        renderSavedCodesList();
+      }
+      closeBindModal();
+    }
+
+    function deleteSavedCode(projectId) {
+      generatedStore = generatedStore.filter(function(x) { return x.id !== projectId; });
+      saveStore();
+      renderSavedCodesList();
+      if (generatedStore.length === 0) {
+        switchTab('home');
+      }
+    }
+
+    function renderSavedCodesList() {
+      const container = document.getElementById('saved-codes-list');
+      container.innerHTML = '';
+
+      if (generatedStore.length === 0) {
+        container.innerHTML = '<div style="color:rgb(148,163,184);">Пока нет сохранённых кодов. Создайте первый проект в чате!</div>';
+        return;
+      }
+
+      generatedStore.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'saved-card';
+
+        const finalCode = buildFinalCodeWithModules(item);
+        const m = item.modules || {};
+        let badgesHtml = '';
+        if (m.codeAI) badgesHtml += '<span class="mod-tag">🤖 Code AI</span>';
+        if (m.syntaxConsole) badgesHtml += '<span class="mod-tag">🛠 Syntax Console</span>';
+        if (m.webInfo) badgesHtml += '<span class="mod-tag">❓ Web+info</span>';
+        if (m.htmlSettings) badgesHtml += '<span class="mod-tag">📐 HTML Settings</span>';
+        if (!badgesHtml && item.lang === 'html') {
+          badgesHtml = '<span style="font-size:0.8em;color:rgb(148,163,184);">Привязки не выбраны</span>';
+        }
+
+        const topRow = document.createElement('div');
+        topRow.className = 'bot-title';
+        topRow.innerHTML = '<span>Проект: «' + item.prompt + '»</span><span class="lang-pill">' + item.lang.toUpperCase() + '</span>';
+
+        const modRow = document.createElement('div');
+        modRow.className = 'active-badges';
+        modRow.innerHTML = badgesHtml;
+
+        const pre = document.createElement('pre');
+        pre.textContent = finalCode;
+
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        if (item.lang === 'html') {
+          const bindBtn = document.createElement('button');
+          bindBtn.className = 'act-btn act-btn-gold';
+          bindBtn.textContent = '📎 Привязки';
+          bindBtn.onclick = function() { openBindModal(item.id); };
+          actions.appendChild(bindBtn);
+        }
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'act-btn act-btn-green';
+        copyBtn.textContent = '📋 Скопировать';
+        copyBtn.onclick = function() {
+          navigator.clipboard.writeText(finalCode).then(function() {
+            copyBtn.textContent = '✅ Скопировано!';
+            setTimeout(function() { copyBtn.textContent = '📋 Скопировать'; }, 1600);
+          });
+        };
+
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'act-btn';
+        dlBtn.textContent = '💾 Скачать';
+        dlBtn.onclick = function() { downloadProjectFile(item); };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'act-btn';
+        delBtn.style.background = 'rgb(127, 29, 29)';
+        delBtn.textContent = '🗑 Удалить';
+        delBtn.onclick = function() { deleteSavedCode(item.id); };
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(dlBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(topRow);
+        card.appendChild(modRow);
+        card.appendChild(pre);
+        card.appendChild(actions);
+
+        if (item.lang === 'html') {
+          const prevBtn = document.createElement('button');
+          prevBtn.className = 'act-btn';
+          prevBtn.textContent = '👁 Превью с привязками';
+          const iframe = document.createElement('iframe');
+          iframe.className = 'preview-frame';
+          iframe.srcdoc = finalCode;
+          prevBtn.onclick = function() {
+            iframe.style.display = iframe.style.display === 'block' ? 'none' : 'block';
+          };
+          actions.appendChild(prevBtn);
+          card.appendChild(iframe);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
