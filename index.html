@@ -130,9 +130,14 @@
       background: rgb(15, 23, 42); border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 12px; margin-bottom: 10px; cursor: pointer;
     }
-    .bind-option input { margin-top: 4px; width: 18px; height: 18px; accent-color: rgb(250, 204, 21); }
+    .bind-option input[type="checkbox"] { margin-top: 4px; width: 18px; height: 18px; accent-color: rgb(250, 204, 21); }
     .bind-title { font-weight: bold; color: rgb(253, 224, 71); font-size: 0.98em; }
     .bind-desc { font-size: 0.85em; color: rgb(203, 213, 225); margin-top: 3px; }
+    .key-input {
+      width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgb(250, 204, 21); background: rgb(30, 41, 59);
+      color: rgb(253, 224, 71); font-family: monospace; font-size: 0.92em; outline: none;
+    }
     .settings-group {
       background: rgb(23, 32, 50); border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 16px; padding: 18px; margin-bottom: 16px;
@@ -251,9 +256,22 @@
         <input type="checkbox" id="chk-codeai">
         <div>
           <div class="bind-title">✨ Code AI</div>
-          <div class="bind-desc">Встраивает умного ИИ-ассистента, который умеет управлять 3D-сценой, цветами, заголовком и кнопками.</div>
+          <div class="bind-desc">Встраивает в код скрытый движок ИИ-ассистента (SiteAssistant) без надписей на странице.</div>
         </div>
       </label>
+
+      <div class="bind-option" style="flex-direction:column;cursor:default;">
+        <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;width:100%;">
+          <input type="checkbox" id="chk-apisec" onchange="toggleApiKeyBox()">
+          <div>
+            <div class="bind-title">🛡 DanyaM API Security</div>
+            <div class="bind-desc">Вставляет ваш ключ в код сайта: const API_SITE = ("ваш_ключ");</div>
+          </div>
+        </label>
+        <div id="apisec-key-wrap" style="display:none;width:100%;padding-left:30px;">
+          <input type="text" id="inp-apisec-key" class="key-input" placeholder="Введите ключ (например: danyams_...)">
+        </div>
+      </div>
 
       <label class="bind-option">
         <input type="checkbox" id="chk-console">
@@ -292,14 +310,14 @@
         <svg class="curious-star" viewBox="0 0 100 100"><path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"/></svg>
         <span>Помощь — DanyaM Code AI</span>
       </div>
-      <p><strong>1. Генерация кода:</strong><br>Напишите в чат, что нужно сделать (например: «Создай 3D симулятор города», «Сделай новогодний сайт со снегом», «Магазин», «Калькулятор» или «Кликер»).</p>
-      <p><strong>2. Вкладка «💾 Коды» и 📎 Привязки:</strong><br>Нажмите «📎 Привязки», выберите нужные модули и нажмите «Встроить в код» — ваш HTML-код сразу перепишется с этими модулями.</p>
+      <p><strong>1. Генерация кода и 3D-движок Three.js:</strong><br>Напишите задачу в чат (например: «Создай 3D симулятор города», «Сделай магазин», «Создай калькулятор» или «Сделай кликер»).</p>
+      <p><strong>2. Привязки 📎:</strong><br>Нажмите «📎 Привязки», выберите нужные модули (например, <em>Code AI</em> или <em>DanyaM API Security</em> с вводом ключа) и нажмите «Встроить в код».</p>
       <p><strong>3. Настройки ⚙️:</strong><br>В меню можно поменять язык сайта, язык программирования (HTML/Three.js, Python, JS, C++) и сложность ответов ИИ.</p>
       <button class="start-btn" style="width:100%;margin-top:10px;" onclick="closeHelp()">Понятно</button>
     </div>
   </div>
   <script>
-    let generatedStore = [];
+    let generatedStore = new Array();
     let currentBindId = null;
 
     let appSettings = {
@@ -344,9 +362,9 @@
 
     function initApp() {
       try {
-        const saved = localStorage.getItem('danyam_codes_v4');
+        const saved = localStorage.getItem('danyam_codes_v7');
         if (saved) generatedStore = JSON.parse(saved);
-        const cfg = localStorage.getItem('danyam_cfg_v4');
+        const cfg = localStorage.getItem('danyam_cfg_v7');
         if (cfg) appSettings = Object.assign(appSettings, JSON.parse(cfg));
       } catch (e) {}
 
@@ -361,7 +379,7 @@
 
     function saveStore() {
       try {
-        localStorage.setItem('danyam_codes_v4', JSON.stringify(generatedStore));
+        localStorage.setItem('danyam_codes_v7', JSON.stringify(generatedStore));
       } catch (e) {}
       updateCodesMenuBadge();
     }
@@ -372,7 +390,7 @@
       appSettings.complexity = document.getElementById('cfg-complexity').value;
       appSettings.tone = document.getElementById('cfg-tone').value;
       try {
-        localStorage.setItem('danyam_cfg_v4', JSON.stringify(appSettings));
+        localStorage.setItem('danyam_cfg_v7', JSON.stringify(appSettings));
       } catch (e) {}
       applyLanguage();
     }
@@ -447,13 +465,13 @@
     function getChatReply(rawText) {
       const clean = rawText.toLowerCase().replace(/[?!.,]/g, '').trim();
       if (clean === 'кто ты такой' || clean === 'кто ты') {
-        return 'Я DanyaM Code AI, помогаю создавать 3D-симуляторы на Three.js, сайты и программы на Python, JS и C++. Что создадим?';
+        return 'Я DanyaM Code AI — помогаю создавать 3D-симуляторы на Three.js, сайты и программы на Python, JS и C++. Что создадим?';
       }
       if (clean === 'привет' || clean === 'здравствуй' || clean === 'здравствуйте') {
-        return 'Привет! Я DanyaM Code AI. Могу сгенерировать 3D-симулятор города на Three.js, новогодний сайт со снегом, игру, калькулятор или сайт. Напиши задачу!';
+        return 'Привет! Я DanyaM Code AI. Напиши, какой сайт, игру или 3D-симулятор создать!';
       }
       if (clean === 'как дела' || clean === 'как твои дела') {
-        return 'Отлично! Движок готов к генерации кода.';
+        return 'Отлично! Готов писать код.';
       }
       if (clean === 'пока' || clean === 'до свидания') {
         return 'Пока, до новых встреч!';
@@ -468,7 +486,6 @@
         'магазин', 'карточк', 'товар', 'таймер', 'задач', 'дел', 'todo',
         'пианин', 'парол', 'калькулятор', 'кликер', 'игр', 'форм', 'вход',
         'город', 'city', '3d', 'three', 'roblox', 'simulator', 'симулятор',
-        'новый год', 'новогод', 'снег', 'елк', 'ёлк', 'открытк', 'визитк',
         'html', 'python', 'питон', 'c++', 'скрипт', 'программ', 'create', 'make', 'build'
       ];
       return keywords.some(function(word) { return q.includes(word); });
@@ -498,17 +515,17 @@
 
       if (lang === 'python') {
         if (q.includes('город') || q.includes('city') || q.includes('simulator') || q.includes('симулятор')) {
-          return '# DanyaM Code AI — Python Симулятор Города\nx, y, coins = 0, 0, 10\nwhile True:\n    print(f"Позиция: ({x}, {y}) | Монеты: {coins}")\n    move = input("Куда идти (w/a/s/d) или q для выхода: ").lower()\n    if move == "q": break\n    elif move == "w": y += 1\n    elif move == "s": y -= 1\n    elif move == "a": x -= 1\n    elif move == "d": x += 1\n    coins += 2';
+          return 'x, y, coins = 0, 0, 10\nwhile True:\n    print(f"Позиция: ({x}, {y}) | Монеты: {coins}")\n    move = input("Куда идти (w/a/s/d) или q: ").lower()\n    if move == "q": break\n    elif move == "w": y += 1\n    elif move == "s": y -= 1\n    elif move == "a": x -= 1\n    elif move == "d": x += 1\n    coins += 2';
         }
-        return '# DanyaM Code AI — Python\n# Запрос: ' + rawPrompt + '\ndef main():\n    print("DanyaM Code AI запущен!")\nmain()';
+        return 'def main():\n    print("DanyaM Code AI запущен!")\nmain()';
       }
 
       if (lang === 'javascript') {
-        return '// DanyaM Code AI — JavaScript\n// Запрос: ' + rawPrompt + '\nfunction initSystem() {\n  console.log("Система DanyaM Code AI активна");\n}\ninitSystem();';
+        return 'function initSystem() {\n  console.log("Система DanyaM Code AI активна");\n}\ninitSystem();';
       }
 
       if (lang === 'cpp') {
-        return '// DanyaM Code AI — C++\n#include ' + O + 'iostream>\nusing namespace std;\nint main() {\n    cout ' + O + O + ' "DanyaM Code AI C++ Engine" ' + O + O + ' endl;\n    return 0;\n}';
+        return O + 'iostream>\nusing namespace std;\nint main() {\n    cout ' + O + O + ' "DanyaM Code AI C++ Engine" ' + O + O + ' endl;\n    return 0;\n}';
       }
 
       const btnColor = detectColor(q);
@@ -523,12 +540,113 @@
       let titleText = extractQuotedText(rawPrompt, '');
       if (!titleText) {
         if (q.includes('город') || q.includes('city') || q.includes('3d') || q.includes('three') || q.includes('simulator') || q.includes('симулятор') || q.includes('roblox')) titleText = '3D Симулятор Города (Three.js)';
-        else if (q.includes('новый год') || q.includes('новогод') || q.includes('снег') || q.includes('елк') || q.includes('ёлк')) titleText = 'С Новым Годом! 🎄';
         else if (q.includes('магазин') || q.includes('shop')) titleText = 'Интернет-магазин';
         else if (q.includes('таймер') || q.includes('timer')) titleText = 'Таймер';
         else if (q.includes('задач') || q.includes('дел') || q.includes('todo')) titleText = 'Трекер задач';
         else if (q.includes('пианин') || q.includes('piano')) titleText = 'Синтезатор';
         else if (q.includes('парол') || q.includes('password')) titleText = 'Генератор паролей';
+        else if (q.includes('калькулятор') || q.includes('calc')) titleText = 'Калькулятор';
+        else if (q.includes('кликер') || q.includes('игр')) titleText = 'Аркадный Кликер';
+        else titleText = 'Веб-проект DanyaM Code';
+      }
+
+      if (q.includes('город') || q.includes('city') || q.includes('3d') || q.includes('three') || q.includes('simulator') || q.includes('симулятор') || q.includes('roblox')) {
+        const threeCdn = 'https://cloudflare.com';
+        const engineCode =
+          'const scene = new THREE.Scene();' +
+          'scene.background = new THREE.Color(0x0b1021);' +
+          'scene.fog = new THREE.FogExp2(0x0b1021, 0.025);' +
+          'const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 200);' +
+          'const renderer = new THREE.WebGLRenderer({ antialias: true });' +
+          'renderer.setSize(window.innerWidth, window.innerHeight);' +
+          'document.body.appendChild(renderer.domElement);' +
+          'const amb = new THREE.AmbientLight(0xffffff, 0.65); scene.add(amb);' +
+          'const dir = new THREE.DirectionalLight(0xfacc15, 0.9); dir.position.set(15, 30, 10); scene.add(dir);' +
+          'const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x1e293b }));' +
+          'ground.rotation.x = -Math.PI / 2; scene.add(ground);' +
+          'const grid = new THREE.GridHelper(140, 70, 0xfacc15, 0x334155); scene.add(grid);' +
+          'const player = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));' +
+          'player.position.y = 1; scene.add(player);' +
+          'const bColors = [0xef4444, 0x10b981, 0x8b5cf6, 0xf59e0b, 0x3b82f6];' +
+          'for (let i = 0; i < 36; i++) {' +
+          '  const h = 4 + Math.random() * 14;' +
+          '  const b = new THREE.Mesh(new THREE.BoxGeometry(3.5, h, 3.5), new THREE.MeshStandardMaterial({ color: bColors[i % bColors.length] }));' +
+          '  let bx = (Math.random() - 0.5) * 90; let bz = (Math.random() - 0.5) * 90;' +
+          '  if (Math.abs(bx) < 6 && Math.abs(bz) < 6) bx += 14;' +
+          '  b.position.set(bx, h / 2, bz); scene.add(b);' +
+          '}' +
+          'let coins = 0, speed = 0.25;' +
+          'const coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04 }));' +
+          'coinMesh.rotation.x = Math.PI / 2; coinMesh.position.set(4, 1, -6); scene.add(coinMesh);' +
+          'const keys = {};' +
+          'window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);' +
+          'window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);' +
+          'window.moveStep = function(dx, dz) { player.position.x += dx; player.position.z += dz; };' +
+          'function animate() {' +
+          '  requestAnimationFrame(animate);' +
+          '  if (keys["w"] || keys["arrowup"] || keys["ц"]) player.position.z -= speed;' +
+          '  if (keys["s"] || keys["arrowdown"] || keys["ы"]) player.position.z += speed;' +
+          '  if (keys["a"] || keys["arrowleft"] || keys["ф"]) player.position.x -= speed;' +
+          '  if (keys["d"] || keys["arrowright"] || keys["в"]) player.position.x += speed;' +
+          '  coinMesh.rotation.z += 0.05;' +
+          '  if (player.position.distanceTo(coinMesh.position) < 1.6) {' +
+          '    coins += 10; document.getElementById("hud-coins").textContent = coins;' +
+          '    coinMesh.position.set((Math.random() - 0.5) * 40, 1, (Math.random() - 0.5) * 40);' +
+          '  }' +
+          '  camera.position.set(player.position.x, player.position.y + 7, player.position.z + 11);' +
+          '  camera.lookAt(player.position);' +
+          '  renderer.render(scene, camera);' +
+          '}' +
+          'animate();' +
+          'window.addEventListener("resize", () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });';
+        return O + '!DOCTYPE html>\n' +
+          O + 'html lang="ru">\n' +
+          O + 'head>\n  ' + O + 'meta charset="UTF-8">\n  ' + O + 'title>' + titleText + O + '/title>\n  ' +
+          O + 'style>body{margin:0;overflow:hidden;font-family:sans-serif;background:rgb(11,16,33);color:white;}#hud{position:fixed;top:12px;left:12px;background:rgba(15,23,42,0.85);border:1px solid rgb(250,204,21);padding:10px 14px;border-radius:12px;z-index:10;}#pad{position:fixed;bottom:16px;left:16px;display:grid;grid-template-columns:repeat(3,44px);gap:6px;z-index:10;}#pad button{height:44px;border:none;border-radius:10px;background:rgba(30,41,59,0.9);color:white;font-weight:bold;font-size:16px;border:1px solid rgba(250,204,21,0.4);}' + O + '/style>\n' +
+          O + '/head>\n' +
+          O + 'body>\n  ' +
+          O + 'div id="hud">' + O + 'b id="main-title">' + titleText + O + '/b>' + O + 'br>Монеты: ' + O + 'span id="hud-coins">0' + O + '/span> | Управление: WASD или кнопки' + O + '/div>\n  ' +
+          O + 'div id="pad">' + O + 'div>' + O + '/div>' + O + 'button onclick="moveStep(0,-1.5)">▲' + O + '/button>' + O + 'div>' + O + '/div>' + O + 'button onclick="moveStep(-1.5,0)">◀' + O + '/button>' + O + 'button onclick="moveStep(0,1.5)">▼' + O + '/button>' + O + 'button onclick="moveStep(1.5,0)">▶' + O + '/button>' + O + '/div>\n  ' +
+          O + 'script src="' + threeCdn + '">' + O + '/script>\n  ' +
+          O + 'script>' + engineCode + O + '/script>\n' +
+          O + '/body>\n' +
+          O + '/html>';
+      }
+
+      let blocks = '';
+      let scripts = '';
+
+      if (q.includes('карточк') || q.includes('магазин') || q.includes('товар')) {
+        blocks = O + 'div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0;">';
+        ['Товар 1 • 990 ₽', 'Товар 2 • 1 490 ₽', 'Товар 3 • 2 190 ₽'].forEach(function(item) {
+          blocks += O + 'div style="padding:12px;border-radius:12px;' + cardCss + '">' + O + 'h4>' + item + O + '/h4>' + O + 'button onclick="alert(\x27Добавлено!\x27)" style="padding:8px 14px;border:none;border-radius:10px;background:' + btnColor + ';color:white;cursor:pointer;">Купить' + O + '/button>' + O + '/div>';
+        });
+        blocks += O + '/div>';
+      } else if (q.includes('таймер')) {
+        blocks = O + 'div id="t-val" style="font-size:2.4em;font-weight:bold;margin:14px 0;">01:00' + O + '/div>' + O + 'button onclick="startT()" style="padding:10px 22px;border:none;border-radius:12px;background:' + btnColor + ';color:white;cursor:pointer;">Старт' + O + '/button>';
+        scripts = 'var s=60,iv=null;function startT(){clearInterval(iv);s=60;iv=setInterval(function(){s--;var m=Math.floor(s/60),sec=s%60;document.getElementById("t-val").textContent=(m<10?"0":"")+m+":"+(sec<10?"0":"")+sec;if(s<=0)clearInterval(iv);},1000);}';
+      } else if (q.includes('калькулятор')) {
+        blocks = O + 'input id="c-inp" readonly style="width:100%;padding:12px;font-size:1.3em;margin-bottom:10px;border-radius:10px;border:1px solid rgb(148,163,184);text-align:right;">' + O + 'div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">';
+        ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].forEach(function(k) {
+          blocks += O + 'button onclick="pk(\x27' + k + '\x27)" style="padding:12px;font-size:1.1em;border-radius:10px;border:none;background:' + btnColor + ';color:white;cursor:pointer;">' + k + O + '/button>';
+        });
+        blocks += O + '/div>';
+        scripts = 'function pk(k){var e=document.getElementById("c-inp");if(k==="C")e.value="";else if(k==="="){try{e.value=eval(e.value)||"";}catch(err){e.value="Ошибка";}}else e.value+=k;}';
+      } else if (q.includes('кликер') || q.includes('игр')) {
+        blocks = O + 'p style="font-size:1.4em;">Счёт: ' + O + 'strong id="sc">0' + O + '/strong>' + O + '/p>' + O + 'button onclick="ad()" style="padding:14px 28px;font-size:1.1em;border-radius:14px;border:none;background:' + btnColor + ';color:white;cursor:pointer;">Клик!' + O + '/button>';
+        scripts = 'var s=0;function ad(){s++;document.getElementById("sc").textContent=s;}';
+      } else {
+        blocks = O + 'p>Страница создана в DanyaM Code!' + O + '/p>' + O + 'button onclick="alert(\x27Кнопка работает!\x27)" style="padding:12px 24px;border:none;border-radius:12px;background:' + btnColor + ';color:white;cursor:pointer;">Нажми меня' + O + '/button>';
+      }
+
+      const animCss = isAdv ? ' .card{transition:transform 0.3s ease;} .card:hover{transform:translateY(-3px);}' : '';
+      return O + '!DOCTYPE html>\n' + O + 'html lang="ru">\n' + O + 'head>\n  ' + O + 'meta charset="UTF-8">\n  ' + O + 'title>' + titleText + O + '/title>\n  ' + O + 'style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;padding:16px;' + bgCss + '}.card{max-width:460px;width:100%;padding:24px;border-radius:20px;text-align:center;' + cardCss + '}' + animCss + O + '/style>\n' + O + '/head>\n' + O + 'body>\n  ' + O + 'div class="card" id="main-card">\n    ' + O + 'h2 id="main-title">' + titleText + O + '/h2>' + blocks + '\n  ' + O + '/div>\n  ' + O + 'script>' + scripts + O + '/script>\n' + O + '/body>\n' + O + '/html>';
+    }
+    function toggleApiKeyBox() {
+      const isChecked = document.getElementById('chk-apisec').checked;
+      document.getElementById('apisec-key-wrap').style.display = isChecked ? 'block' : 'none';
+    }
+
     function rewriteProjectCode(item) {
       let code = item.baseCode;
       if (item.lang !== 'html') {
@@ -544,41 +662,38 @@
         headInject += '\n  ' + O + 'meta name="viewport" content="width=device-width, initial-scale=1.0">\n  ' + O + 'style>html{scroll-behavior:smooth;}*{box-sizing:border-box;}' + O + '/style>\n';
       }
 
-      if (mods.codeAI) {
-        const aiBrain =
-          'function dmAiSend(){' +
-            'var inp=document.getElementById("dm-ai-inp"),log=document.getElementById("dm-ai-log"),raw=inp.value.trim();if(!raw)return;' +
-            'var q=raw.toLowerCase();' +
-            'log.innerHTML+="' + O + 'div style=\\"margin-top:6px;color:#93c5fd;\\">' + O + 'b>Вы:' + O + '/b> "+raw+"' + O + '/div>";inp.value="";' +
-            'var ans="";' +
-            'if(q.includes("привет")||q.includes("здравствуй")){ans="Привет! Я встроенный Code AI. Умею менять небо и фон, скорость в 3D-городе, заголовок, добавлять кнопки и запускать салют. Напиши «помощь»!";}' +
-            'else if(q.includes("помощ")||q.includes("команд")||q.includes("умеешь")){ans="Команды:' + O + 'br>• «красный / синий / зелёный / ночь / день»' + O + 'br>• «быстрее» или «медленнее» (для 3D-города)' + O + 'br>• «заголовок Новое название»' + O + 'br>• «добавь кнопку Бонус»' + O + 'br>• «запусти салют»' + O + 'br>• «анализ сайта»";}' +
-            'else if(q.includes("быстр")){if(typeof speed!=="undefined"){speed*=1.5;ans="Скорость персонажа увеличена!";}else{ans="Команда работает в 3D-симуляторе.";}}' +
-            'else if(q.includes("медлен")){if(typeof speed!=="undefined"){speed*=0.6;ans="Скорость персонажа уменьшена.";}else{ans="Команда работает в 3D-симуляторе.";}}' +
-            'else if(q.includes("ноч")||q.includes("темн")){document.body.style.background="rgb(11,15,25)";if(typeof scene!=="undefined"){scene.background=new THREE.Color(0x050814);}ans="Включил ночной режим!";}' +
-            'else if(q.includes("ден")||q.includes("светл")){document.body.style.background="rgb(224,242,254)";if(typeof scene!=="undefined"){scene.background=new THREE.Color(0x38bdf8);}ans="Включил дневной режим!";}' +
-            'else if(q.includes("красн")){document.body.style.background="rgb(127,29,29)";if(typeof scene!=="undefined"){scene.background=new THREE.Color(0x7f1d1d);}ans="Перекрасил в красный!";}' +
-            'else if(q.includes("син")){document.body.style.background="rgb(30,58,138)";if(typeof scene!=="undefined"){scene.background=new THREE.Color(0x1e3a8a);}ans="Перекрасил в синий!";}' +
-            'else if(q.includes("зелен")||q.includes("зелён")){document.body.style.background="rgb(20,83,45)";if(typeof scene!=="undefined"){scene.background=new THREE.Color(0x14532d);}ans="Перекрасил в зелёный!";}' +
-            'else if(q.includes("заголовок")){var nt=raw.replace(/заголовок|поменяй|измени|на/gi,"").trim();var h=document.getElementById("main-title")||document.querySelector("h1,h2");if(h&&nt){h.textContent=nt;document.title=nt;ans="Заголовок изменён на «"+nt+"»!";}else{ans="Напиши: заголовок Мой город";}}' +
-            'else if(q.includes("добавь кнопку")){var bt=raw.replace(/добавь кнопку/gi,"").trim()||"Бонус +50";var card=document.getElementById("main-card")||document.getElementById("hud")||document.body;var nb=document.createElement("button");nb.textContent=bt;nb.style.cssText="margin-top:8px;padding:8px 14px;border:none;border-radius:8px;background:#facc15;color:#0f172a;font-weight:bold;cursor:pointer;display:block;";nb.onclick=function(){alert("Нажата кнопка: "+bt);};card.appendChild(nb);ans="Добавил кнопку «"+bt+"»!";}' +
-            'else if(q.includes("салют")){for(var i=0;i<24;i++){var sp=document.createElement("div");sp.textContent=["🎉","✨","⭐","🔥"][i%4];sp.style.cssText="position:fixed;left:"+Math.random()*95+"%;top:-20px;font-size:24px;z-index:99999;transition:top 1.5s ease-in;";document.body.appendChild(sp);setTimeout((function(el){return function(){el.style.top="105%";};})(sp),20);setTimeout((function(el){return function(){el.remove();};})(sp),1600);}ans="Запустил салют! 🎉";}' +
-            'else if(q.includes("анализ")||q.includes("сколько")){var bCnt=document.getElementsByTagName("button").length,elCnt=document.getElementsByTagName("*").length;ans="На странице "+elCnt+" элементов и "+bCnt+" кнопок. Движок работает без ошибок!";}' +
-            'else{ans="Не понял команду «"+raw+"». Напиши «помощь», чтобы увидеть список команд.";}' +
-            'log.innerHTML+="' + O + 'div style=\\"margin-top:6px;color:#fde047;\\">' + O + 'b>Code AI:' + O + '/b> "+ans+"' + O + '/div>";log.scrollTop=log.scrollHeight;' +
-          '}';
+      if (mods.apiSecurity && item.apiKey) {
+        const safeKey = item.apiKey.replace(/"/g, '');
+        bodyInject += '\n' + O + 'script>\n  const API_SITE = ("' + safeKey + '");\n' + O + '/script>\n';
+      }
 
-        bodyInject += '\n' + O + 'button onclick="var b=document.getElementById(\'dm-ai-box\');b.style.display=b.style.display===\'flex\'?\'none\':\'flex\';" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:999px;padding:10px 16px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.4);">✨ Code AI' + O + '/button>\n' +
-          O + 'div id="dm-ai-box" style="display:none;position:fixed;bottom:64px;right:16px;width:290px;background:rgb(15,23,42);color:white;border:1px solid rgb(250,204,21);border-radius:14px;padding:12px;flex-direction:column;gap:8px;z-index:9999;font-family:sans-serif;font-size:13px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.5);">' +
-          O + 'div style="display:flex;justify-content:space-between;font-weight:bold;color:rgb(253,224,71);">' + O + 'span>✨ Code AI Ассистент' + O + '/span>' + O + 'span style="cursor:pointer;" onclick="document.getElementById(\'dm-ai-box\').style.display=\'none\'">✕' + O + '/span>' + O + '/div>' +
-          O + 'div id="dm-ai-log" style="background:rgb(30,41,59);padding:8px;border-radius:8px;height:140px;overflow-y:auto;line-height:1.4;">Привет! Я встроенный Code AI. Умею управлять 3D-городом и сайтом. Напиши «помощь»!' + O + '/div>' +
-          O + 'div style="display:flex;gap:4px;">' + O + 'input id="dm-ai-inp" onkeydown="if(event.key===\'Enter\')dmAiSend()" placeholder="Команда..." style="flex:1;padding:7px;border-radius:6px;border:none;outline:none;">' + O + 'button onclick="dmAiSend()" style="background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:6px;padding:7px 11px;font-weight:bold;cursor:pointer;">➤' + O + '/button>' + O + '/div>' + O + '/div>\n' +
-          O + 'script>' + aiBrain + O + '/script>\n';
+      if (mods.codeAI) {
+        const aiModule =
+          'window.SiteAssistant = {' +
+            'ask: function(prompt) {' +
+              'var q = String(prompt || "").toLowerCase();' +
+              'if (q.includes("красн")) { document.body.style.background = "rgb(127,29,29)"; return "Фон изменён на красный"; }' +
+              'if (q.includes("син")) { document.body.style.background = "rgb(30,58,138)"; return "Фон изменён на синий"; }' +
+              'if (q.includes("зелен") || q.includes("зелён")) { document.body.style.background = "rgb(20,83,45)"; return "Фон изменён на зелёный"; }' +
+              'if (q.includes("светл")) { document.body.style.background = "rgb(241,245,249)"; document.body.style.color = "rgb(15,23,42)"; return "Включена светлая тема"; }' +
+              'if (q.includes("темн") || q.includes("тёмн")) { document.body.style.background = "rgb(11,15,25)"; document.body.style.color = "white"; return "Включена тёмная тема"; }' +
+              'if (q.includes("заголовок")) {' +
+                'var nt = String(prompt).replace(/заголовок|поменяй|измени|на/gi, "").trim();' +
+                'var h = document.getElementById("main-title") || document.querySelector("h1,h2");' +
+                'if (h && nt) { h.textContent = nt; document.title = nt; return "Заголовок обновлён: " + nt; }' +
+              '}' +
+              'if (q.includes("анализ")) {' +
+                'return "Элементов: " + document.getElementsByTagName("*").length + ", кнопок: " + document.getElementsByTagName("button").length;' +
+              '}' +
+              'return "Команда выполнена: " + prompt;' +
+            '}' +
+          '};';
+        bodyInject += '\n' + O + 'script>\n  ' + aiModule + '\n' + O + '/script>\n';
       }
 
       if (mods.webInfo) {
         bodyInject += '\n' + O + 'button onclick="analyzeWebInfo()" style="position:fixed;top:14px;right:14px;z-index:9999;width:34px;height:34px;border-radius:50%;background:rgb(30,41,59);color:rgb(253,224,71);border:1px solid rgb(250,204,21);font-weight:bold;cursor:pointer;">?' + O + '/button>\n' +
-          O + 'div id="dm-webinfo-modal" onclick="if(event.target===this)this.style.display=\'none\'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;">' + O + 'div style="background:rgb(15,23,42);color:white;border:1px solid rgb(250,204,21);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:left;">' + O + 'h3 style="margin-top:0;color:rgb(253,224,71);">ℹ️ Web+info' + O + '/h3>' + O + 'div id="dm-webinfo-body" style="font-size:14px;line-height:1.6;">' + O + '/div>' + O + 'button onclick="document.getElementById(\'dm-webinfo-modal\').style.display=\'none\'" style="margin-top:12px;width:100%;padding:8px;background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Закрыть' + O + '/button>' + O + '/div>' + O + '/div>\n' +
+          O + 'div id="dm-webinfo-modal" onclick="if(event.target===this)this.style.display=\x27none\x27" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;">' + O + 'div style="background:rgb(15,23,42);color:white;border:1px solid rgb(250,204,21);border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:left;">' + O + 'div style="font-size:1.1em;font-weight:bold;margin-bottom:8px;color:rgb(253,224,71);">ℹ️ Web+info' + O + '/div>' + O + 'div id="dm-webinfo-body" style="font-size:14px;line-height:1.6;">' + O + '/div>' + O + 'button onclick="document.getElementById(\x27dm-webinfo-modal\x27).style.display=\x27none\x27" style="margin-top:12px;width:100%;padding:8px;background:rgb(250,204,21);color:rgb(15,23,42);border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Закрыть' + O + '/button>' + O + '/div>' + O + '/div>\n' +
           O + 'script>function analyzeWebInfo(){var tags=document.getElementsByTagName("*").length,btns=document.getElementsByTagName("button").length,sizeKb=(document.documentElement.outerHTML.length/1024).toFixed(2);document.getElementById("dm-webinfo-body").innerHTML="Заголовок: "+document.title+"' + O + 'br>Элементов: "+tags+"' + O + 'br>Кнопок: "+btns+"' + O + 'br>Размер: "+sizeKb+" КБ";document.getElementById("dm-webinfo-modal").style.display="flex";}' + O + '/script>\n';
       }
 
@@ -618,7 +733,7 @@
         const O = String.fromCharCode(60);
         const fallbackDiv = document.createElement('div');
         fallbackDiv.className = 'msg msg-bot';
-        fallbackDiv.innerHTML = 'Не знаю, что на это ответить. С этим лучше справится ' + O + 'a href="https://ai.danyam.workers.dev" target="_blank" style="color:rgb(253,224,71);font-weight:bold;text-decoration:underline;">DanyaM AI' + O + '/a>.';
+        fallbackDiv.innerHTML = 'Не знаю, что на это ответить. С этим лучше справится ' + O + 'a href="https://workers.dev" target="_blank" style="color:rgb(253,224,71);font-weight:bold;text-decoration:underline;">DanyaM AI' + O + '/a>.';
         chat.appendChild(fallbackDiv);
         chat.scrollTop = chat.scrollHeight;
         return;
@@ -631,7 +746,8 @@
         lang: appSettings.progLang,
         baseCode: rawCode,
         code: rawCode,
-        modules: { codeAI: false, syntaxConsole: false, webInfo: false, htmlSettings: false }
+        apiKey: '',
+        modules: { codeAI: false, apiSecurity: false, syntaxConsole: false, webInfo: false, htmlSettings: false }
       };
 
       generatedStore.unshift(projectItem);
@@ -723,6 +839,9 @@
       const item = generatedStore.find(function(x) { return x.id === projectId; });
       if (!item) return;
       document.getElementById('chk-codeai').checked = !!item.modules.codeAI;
+      document.getElementById('chk-apisec').checked = !!item.modules.apiSecurity;
+      document.getElementById('inp-apisec-key').value = item.apiKey || '';
+      toggleApiKeyBox();
       document.getElementById('chk-console').checked = !!item.modules.syntaxConsole;
       document.getElementById('chk-webinfo').checked = !!item.modules.webInfo;
       document.getElementById('chk-htmlset').checked = !!item.modules.htmlSettings;
@@ -739,6 +858,8 @@
       const item = generatedStore.find(function(x) { return x.id === currentBindId; });
       if (item) {
         item.modules.codeAI = document.getElementById('chk-codeai').checked;
+        item.modules.apiSecurity = document.getElementById('chk-apisec').checked;
+        item.apiKey = document.getElementById('inp-apisec-key').value.trim();
         item.modules.syntaxConsole = document.getElementById('chk-console').checked;
         item.modules.webInfo = document.getElementById('chk-webinfo').checked;
         item.modules.htmlSettings = document.getElementById('chk-htmlset').checked;
@@ -789,6 +910,7 @@
         modRow.className = 'active-badges';
         const activeMods = new Array();
         if (m.codeAI) activeMods.push('✨ Code AI');
+        if (m.apiSecurity && item.apiKey) activeMods.push('🛡 DanyaM API Security');
         if (m.syntaxConsole) activeMods.push('🛠 Syntax Console');
         if (m.webInfo) activeMods.push('❓ Web+info');
         if (m.htmlSettings) activeMods.push('📐 HTML Settings');
@@ -870,6 +992,6 @@
     }
 
     initApp();
-        </script>
+</script>
 </body>
 </html>
